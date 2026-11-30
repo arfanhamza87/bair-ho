@@ -33,6 +33,9 @@ export const BOOKING_RULES = {
   maxMonths: 6,
 } as const;
 
+/** Helmets required on every booking: rider + passenger (owner decision). */
+export const REQUIRED_HELMETS = 2;
+
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -54,8 +57,8 @@ export interface QuoteInput {
   period: RentalPeriod;
   pickupAt: Date;
   returnAt: Date;
-  helmets: number;
-  helmetFeePerDay: number;
+  /** Sum of the daily prices of the chosen helmets (e.g. ৳60 + ৳40). */
+  helmetDailyTotal: number;
   delivery: boolean;
   deliveryFee: number;
   depositRate: number;
@@ -84,7 +87,7 @@ export function calculateQuote(input: QuoteInput): Quote {
   const units = billableUnits(input.period, input.pickupAt, input.returnAt);
   const rentalCharge = units * input.pricing[input.period];
   const days = units > 0 ? billableDays(input.pickupAt, input.returnAt) : 0;
-  const helmetCharge = input.helmets * input.helmetFeePerDay * days;
+  const helmetCharge = input.helmetDailyTotal * days;
   const deliveryCharge = input.delivery && units > 0 ? input.deliveryFee : 0;
   const serviceFee = units > 0 ? input.serviceFee : 0;
   const nonRefundableTotal = rentalCharge + helmetCharge + deliveryCharge + serviceFee;
@@ -110,8 +113,8 @@ export interface BookingDraftInput {
   period: RentalPeriod | null;
   pickupAt: Date | null;
   returnAt: Date | null;
-  riderHelmetSize: string | null;
-  passengerHelmetSize: string | null;
+  /** Number of helmets chosen (rider + passenger = 2 required). */
+  helmetCount: number;
   delivery: boolean;
   deliveryAddress: string;
 }
@@ -166,8 +169,8 @@ export function validateBooking(draft: BookingDraftInput, now: Date): BookingErr
     }
   }
 
-  if (!draft.riderHelmetSize || !draft.passengerHelmetSize) {
-    errors.helmets = 'Choose helmet sizes for both rider and passenger. Both helmets are required.';
+  if (draft.helmetCount !== REQUIRED_HELMETS) {
+    errors.helmets = 'Choose 2 helmets, one for the rider and one for the passenger. Both are required.';
   }
 
   if (draft.delivery && draft.deliveryAddress.trim().length < 10) {

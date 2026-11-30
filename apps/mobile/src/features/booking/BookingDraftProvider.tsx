@@ -1,8 +1,7 @@
 import type { Quote, RentalPeriod } from '@bairho/shared';
 import { createContext, use, useState, type ReactNode } from 'react';
 
-export type HelmetSize = 'S' | 'M' | 'L' | 'XL';
-export const HELMET_SIZES: readonly HelmetSize[] = ['S', 'M', 'L', 'XL'];
+import type { HelmetSelection } from '@/types/helmet';
 
 export interface BookingDraft {
   bikeId: string;
@@ -11,8 +10,8 @@ export interface BookingDraft {
   returnAt: Date | null;
   delivery: boolean;
   deliveryAddress: string;
-  riderHelmetSize: HelmetSize | null;
-  passengerHelmetSize: HelmetSize | null;
+  /** Chosen helmets; exactly 2 (rider + passenger) are required. */
+  helmets: HelmetSelection[];
 }
 
 export interface ConfirmedBooking {
@@ -20,6 +19,8 @@ export interface ConfirmedBooking {
   createdAt: Date;
   draft: BookingDraft;
   quote: Quote;
+  /** When the rider accepted the safety agreement. */
+  agreementAcceptedAt: Date;
 }
 
 interface BookingState {
@@ -39,16 +40,15 @@ export function emptyDraft(bikeId: string): BookingDraft {
     returnAt: null,
     delivery: false,
     deliveryAddress: '',
-    riderHelmetSize: null,
-    passengerHelmetSize: null,
+    helmets: [],
   };
 }
 
 const BookingContext = createContext<BookingState | null>(null);
 
 /**
- * Booking flow state (form → review → success), kept in memory only.
- * Frontend preview: nothing is saved to a server and no payment is taken.
+ * Booking flow state (form → helmets → review → safety agreement → success),
+ * kept in memory only. Frontend preview: nothing is saved and no payment is taken.
  */
 export function BookingDraftProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<BookingDraft | null>(null);

@@ -65,7 +65,16 @@ function PriceRow({ icon: Icon, label, hint, value }: { icon: typeof Wallet; lab
   );
 }
 
-export function PricingCard({ bike, settings }: { bike: Bike; settings: RentalSettings | undefined }) {
+export function PricingCard({
+  bike,
+  settings,
+  helmetFromPrice,
+}: {
+  bike: Bike;
+  settings: RentalSettings | undefined;
+  /** Cheapest helmet price per day, for the "from" hint. */
+  helmetFromPrice?: number | null;
+}) {
   return (
     <View className="rounded-lg border border-line bg-surface-card p-4">
       <PriceBreakdown pricing={bike.pricing} />
@@ -76,12 +85,12 @@ export function PricingCard({ bike, settings }: { bike: Bike; settings: RentalSe
           hint="Of your rental total, refunded after the return check. Shown for 1 day."
           value={formatBDT(securityDeposit(bike.pricing.day, settings?.depositRate))}
         />
-        {settings ? (
+        {settings && helmetFromPrice ? (
           <PriceRow
             icon={HardHat}
-            label={`Helmets (${settings.helmetsPerBooking} included)`}
-            hint="Rider and passenger, charged per helmet per day"
-            value={`${formatBDT(settings.helmetFeePerDay)}/day`}
+            label={`Helmets (${settings.helmetsPerBooking} required)`}
+            hint="Rider and passenger, chosen at booking, per helmet per day"
+            value={`from ${formatBDT(helmetFromPrice)}/day`}
           />
         ) : null}
         {settings && settings.serviceFee > 0 ? (
@@ -94,7 +103,7 @@ export function PricingCard({ bike, settings }: { bike: Bike; settings: RentalSe
         ) : null}
       </View>
       <AppText variant="caption" tone="muted" className="mt-1">
-        The helmet charge is a sample figure. Your exact total is shown before you confirm a booking.
+        Helmet prices are sample figures. Your exact total is shown before you confirm a booking.
       </AppText>
     </View>
   );

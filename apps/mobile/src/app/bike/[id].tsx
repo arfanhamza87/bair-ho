@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { BikeDetailView } from '@/features/bikes/components/BikeDetailView';
 import { useBike, useBikeReviews, useCatalog, useRentalSettings } from '@/features/bikes/hooks';
+import { useHelmets } from '@/features/helmets/api';
+import { cheapestHelmetPrice } from '@/features/helmets/selection';
 import { useWishlist } from '@/features/wishlist/WishlistProvider';
 import { colors } from '@/theme';
 
@@ -18,6 +20,7 @@ export default function BikeDetailScreen() {
   const catalog = useCatalog();
   const settings = useRentalSettings();
   const wishlist = useWishlist();
+  const helmets = useHelmets();
 
   const backButton = (
     <Pressable
@@ -68,6 +71,7 @@ export default function BikeDetailScreen() {
       categoryLabel={categoryLabel}
       reviews={reviewsQuery.data ?? []}
       settings={settings.data}
+      helmetFromPrice={cheapestHelmetPrice(helmets.data ?? [])}
       isWishlisted={wishlist.has(bike.id)}
       onToggleWishlist={() => wishlist.toggle(bike.id)}
       onBack={goBack}

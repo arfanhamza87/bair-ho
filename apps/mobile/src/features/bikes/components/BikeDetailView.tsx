@@ -45,6 +45,8 @@ export interface BikeDetailViewProps {
   categoryLabel: string;
   reviews: readonly BikeReview[];
   settings: RentalSettings | undefined;
+  /** Cheapest helmet price per day. */
+  helmetFromPrice?: number | null;
   isWishlisted: boolean;
   onToggleWishlist: () => void;
   onBack: () => void;
@@ -85,6 +87,7 @@ export function BikeDetailView({
   categoryLabel,
   reviews,
   settings,
+  helmetFromPrice,
   isWishlisted,
   onToggleWishlist,
   onBack,
@@ -167,7 +170,7 @@ export function BikeDetailView({
           </View>
 
           <DetailSection title="Pricing">
-            <PricingCard bike={bike} settings={settings} />
+            <PricingCard bike={bike} settings={settings} helmetFromPrice={helmetFromPrice} />
           </DetailSection>
 
           <DetailSection title="About this bike">

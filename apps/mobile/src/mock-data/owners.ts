@@ -19,12 +19,12 @@ export const MOCK_OWNERS: readonly BikeOwner[] = [
 
 /**
  * Platform settings decided by the owner: deposit 50% of the rental, commission 30%
- * (from the owner), renter service fee ৳500 per booking, delivery ৳150. The helmet
- * fee is still a SAMPLE figure. All become admin-configurable later.
+ * (from the owner), renter service fee ৳500 per booking, delivery ৳150. Helmet
+ * prices are per helmet model (see mock-data/helmets.ts, SAMPLE). All become
+ * admin-configurable later.
  */
 export const MOCK_RENTAL_SETTINGS: RentalSettings = {
   helmetsPerBooking: 2,
-  helmetFeePerDay: 50,
   depositRate: DEPOSIT_RATE,
   commissionRate: COMMISSION_RATE,
   deliveryFee: 150,

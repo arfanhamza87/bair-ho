@@ -36,6 +36,7 @@ async function renderDetail(bike: Bike, overrides: Partial<Parameters<typeof Bik
     isWishlisted: false,
     onToggleWishlist: jest.fn(),
     onBack: jest.fn(),
+    helmetFromPrice: 40,
     ...overrides,
   };
   await render(
@@ -129,8 +130,8 @@ describe('BikeDetailView', () => {
     // Deposit is 50% of the rental total; shown for 1 day: 50% of ৳3,200.
     expect(screen.getByText('Security deposit (50%)')).toBeTruthy();
     expect(screen.getByText('৳1,600')).toBeTruthy();
-    expect(screen.getByText('Helmets (2 included)')).toBeTruthy();
-    expect(screen.getByText('৳50/day')).toBeTruthy();
+    expect(screen.getByText('Helmets (2 required)')).toBeTruthy();
+    expect(screen.getByText('from ৳40/day')).toBeTruthy();
     expect(screen.getByLabelText(/^Booking fee: ৳500/)).toBeTruthy();
   });
 

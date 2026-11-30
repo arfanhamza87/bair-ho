@@ -1,7 +1,7 @@
 import {
   BOOKING_RULES,
   formatBDT,
-  validateBooking,
+  REQUIRED_HELMETS,
   type BookingErrors,
   type RentalPeriod,
 } from '@bairho/shared';
@@ -18,12 +18,14 @@ import { cn } from '@/utils/cn';
 import { addDays, isSameDay, minutesOfDay, startOfDay } from '@/utils/dates';
 
 import type { BookingDraft } from '../BookingDraftProvider';
-import { quoteForDraft } from '../quote';
+import { dailyTotal, describeSelections, totalQuantity } from '@/features/helmets/selection';
+import type { Helmet } from '@/types/helmet';
+
+import { quoteForDraft, validateDraft } from '../quote';
 import {
   BikeMiniCard,
   DateTimeField,
   FormSection,
-  HelmetSizeRow,
   PERIOD_LABEL,
   PriceSummary,
 } from './BookingParts';
@@ -32,10 +34,13 @@ import { DateTimeSheet } from './DateTimeSheet';
 export interface BookingFormViewProps {
   bike: Bike;
   settings: RentalSettings;
+  /** Helmet stock, for names and prices of the chosen helmets. */
+  helmets: readonly Helmet[];
   draft: BookingDraft;
   onChange: (patch: Partial<BookingDraft>) => void;
   /** Called only when the draft is valid. */
   onReview: () => void;
+  onChooseHelmets: () => void;
   onBack: () => void;
   /** Injectable clock for tests. */
   now?: () => Date;
@@ -47,9 +52,11 @@ const PERIOD_UNIT: Record<RentalPeriod, string> = { hour: 'hr', day: 'day', mont
 export function BookingFormView({
   bike,
   settings,
+  helmets,
   draft,
   onChange,
   onReview,
+  onChooseHelmets,
   onBack,
   now = () => new Date(),
 }: BookingFormViewProps) {
@@ -58,12 +65,14 @@ export function BookingFormView({
   const [showErrors, setShowErrors] = useState(false);
 
   const current = now();
-  const errors: BookingErrors = showErrors ? validateBooking(draft, current) : {};
-  const quote = quoteForDraft(draft, bike, settings);
+  const errors: BookingErrors = showErrors ? validateDraft(draft, current) : {};
+  const quote = quoteForDraft(draft, bike, settings, helmets);
+  const helmetCount = totalQuantity(draft.helmets);
+  const helmetDescription = describeSelections(draft.helmets, helmets);
   const earliestPickup = new Date(current.getTime() + BOOKING_RULES.minLeadMinutes * 60_000);
 
   function handleReview() {
-    const found = validateBooking(draft, now());
+    const found = validateDraft(draft, now());
     setShowErrors(true);
     if (Object.keys(found).length === 0) onReview();
   }
@@ -76,7 +85,7 @@ export function BookingFormView({
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 120 + insets.bottom, paddingHorizontal: 20 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <CustomHeader title="Book this bike" subtitle="Step 1 of 2 · Details" showBack onBack={onBack} />
+        <CustomHeader title="Book this bike" subtitle="Choose dates, handover and helmets" showBack onBack={onBack} />
         <BikeMiniCard bike={bike} />
 
         {errorCount > 0 ? (
@@ -171,31 +180,46 @@ export function BookingFormView({
         </FormSection>
 
         <FormSection title="Helmets" error={errors.helmets}>
-          <View className="rounded-lg border border-line bg-surface-card px-3 py-2">
-            <View className="flex-row items-center pb-1">
-              <HardHat size={16} color={colors.success.DEFAULT} />
-              <AppText variant="caption" tone="success" className="ml-2 flex-1">
-                2 helmets are required on every ride (rider + passenger), supplied by BairHo.
+          <Pressable
+            onPress={onChooseHelmets}
+            accessibilityRole="button"
+            accessibilityLabel={
+              helmetCount === REQUIRED_HELMETS
+                ? `Helmets: ${helmetDescription}. Change`
+                : `Choose helmets, ${helmetCount} of ${REQUIRED_HELMETS} chosen`
+            }
+            className={cn(
+              'flex-row items-center rounded-lg border bg-surface-card p-3',
+              errors.helmets ? 'border-danger' : helmetCount === REQUIRED_HELMETS ? 'border-accent' : 'border-line',
+            )}>
+            <View className="h-11 w-11 items-center justify-center rounded-full bg-success-soft">
+              <HardHat size={20} color={colors.success.DEFAULT} />
+            </View>
+            <View className="ml-3 flex-1">
+              <AppText variant="bodySm" weight="bold">
+                {helmetCount === REQUIRED_HELMETS ? helmetDescription : `${helmetCount} of ${REQUIRED_HELMETS} helmets chosen`}
+              </AppText>
+              <AppText variant="caption" className="mt-0.5">
+                {helmetCount === REQUIRED_HELMETS
+                  ? `${formatBDT(dailyTotal(draft.helmets, helmets))}/day · rider + passenger`
+                  : 'Required: one for the rider and one for the passenger'}
               </AppText>
             </View>
-            <HelmetSizeRow
-              label="Rider"
-              value={draft.riderHelmetSize}
-              onChange={(size) => onChange({ riderHelmetSize: size })}
-              error={Boolean(errors.helmets) && !draft.riderHelmetSize}
-            />
-            <HelmetSizeRow
-              label="Passenger"
-              value={draft.passengerHelmetSize}
-              onChange={(size) => onChange({ passengerHelmetSize: size })}
-              error={Boolean(errors.helmets) && !draft.passengerHelmetSize}
-            />
-          </View>
+            <AppText variant="bodySm" weight="semibold" tone="accent">
+              {helmetCount === REQUIRED_HELMETS ? 'Change' : 'Choose'}
+            </AppText>
+          </Pressable>
         </FormSection>
 
         <FormSection title="Price">
           {quote && draft.period ? (
-            <PriceSummary quote={quote} bike={bike} period={draft.period} settings={settings} />
+            <PriceSummary
+              quote={quote}
+              bike={bike}
+              period={draft.period}
+              settings={settings}
+              helmetDescription={helmetDescription}
+            />
           ) : (
             <View className="rounded-lg border border-dashed border-line-strong p-4">
               <AppText variant="bodySm" tone="secondary">

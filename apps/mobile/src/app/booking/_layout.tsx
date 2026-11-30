@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { BookingDraftProvider } from '@/features/booking/BookingDraftProvider';
 import { colors } from '@/theme';
 
-/** Booking flow: form → review → success, sharing one in-memory draft. */
+/** Booking flow: form → helmets → review → safety agreement → success, sharing one in-memory draft. */
 export default function BookingLayout() {
   return (
     <BookingDraftProvider>
@@ -13,7 +13,9 @@ export default function BookingLayout() {
           contentStyle: { backgroundColor: colors.surface.DEFAULT },
         }}>
         <Stack.Screen name="[bikeId]" />
+        <Stack.Screen name="helmets" />
         <Stack.Screen name="review" />
+        <Stack.Screen name="agreement" />
         <Stack.Screen name="success" options={{ gestureEnabled: false, animation: 'fade' }} />
       </Stack>
     </BookingDraftProvider>

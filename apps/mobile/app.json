@@ -31,7 +31,15 @@
           "backgroundColor": "#101114"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "BairHo needs access to your photos so you can add pictures of your NID and driving licence.",
+          "cameraPermission": "BairHo uses the camera to photograph your NID, driving licence and a selfie for identity verification.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

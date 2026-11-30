@@ -1,13 +1,25 @@
 import { formatBDPhone } from '@bairho/shared';
-import { LogOut, UserRound } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { ChevronRight, LogOut, ShieldCheck, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { AppText, ConfirmationModal, Screen, SecondaryButton } from '@/components/ui';
+import { AppText, ConfirmationModal, Screen, SecondaryButton, StatusBadge, type BadgeStatus } from '@/components/ui';
 import { signOut } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import { useMyProfile } from '@/features/profile/hooks';
+import { displayStatus, type DisplayStatus } from '@/features/verification/model';
+import { useVerification } from '@/features/verification/VerificationProvider';
+import { colors } from '@/theme';
+
+const VERIFICATION_BADGE: Record<DisplayStatus, { status: BadgeStatus; label: string }> = {
+  not_started: { status: 'cancelled', label: 'Not verified' },
+  in_progress: { status: 'pending', label: 'In progress' },
+  pending: { status: 'pending', label: 'Pending' },
+  verified: { status: 'verified', label: 'Verified' },
+  rejected: { status: 'rejected', label: 'Rejected' },
+};
 
 export default function ProfileScreen() {
   const { session } = useAuth();
@@ -15,6 +27,8 @@ export default function ProfileScreen() {
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const verification = useVerification();
+  const badge = VERIFICATION_BADGE[displayStatus(verification.state)];
 
   if (!session) {
     return (
@@ -72,6 +86,22 @@ export default function ProfileScreen() {
           ) : null}
         </View>
       </View>
+
+      <Pressable
+        onPress={() => router.push('/verification')}
+        accessibilityRole="button"
+        accessibilityLabel={`Identity verification: ${badge.label}`}
+        className="mt-4 flex-row items-center rounded-lg border border-line bg-surface-card p-4">
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-surface-elevated">
+          <ShieldCheck size={20} color={colors.content.secondary} />
+        </View>
+        <View className="ml-3 flex-1">
+          <AppText variant="cardTitle">Identity verification</AppText>
+          <AppText variant="caption">NID, driving licence and selfie</AppText>
+        </View>
+        <StatusBadge status={badge.status} label={badge.label} className="mr-2" />
+        <ChevronRight size={18} color={colors.content.muted} />
+      </Pressable>
 
       <View className="mt-auto pt-8">
         {error ? (

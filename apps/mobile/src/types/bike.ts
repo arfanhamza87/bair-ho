@@ -86,8 +86,6 @@ export type BikeCondition = 'excellent' | 'good' | 'fair';
 export interface RentalSettings {
   /** Helmets included in every booking (rider + passenger). */
   helmetsPerBooking: number;
-  /** Charge per helmet per rental day, in taka. */
-  helmetFeePerDay: number;
   /** Refundable security deposit as a share of the rental total (0.5 = 50%). */
   depositRate: number;
   /** BairHo commission as a share of the rental total (0.3 = 30%). */

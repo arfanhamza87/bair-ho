@@ -149,6 +149,14 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
     - delivery address
     - `generateBookingReference`
   - Renter service fee ৳500 flat per booking, delivery ৳150 and handover hours 7 AM–10 PM are owner decisions. Only the helmet fee (৳50/day) is still a sample.
+- **Helmets, verification and safety** (M8, frontend preview):
+  - **Helmet selection** (`/booking/helmets`, `features/helmets/*`): BairHo helmet stock (`mock-data/helmets.ts`: Full Face / Modular / Open Face, per-size stock, SAMPLE prices per helmet per day) with drawn illustrations, category filter, size chips (sold-out sizes disabled) and a quantity selector. **Exactly 2 helmets** (rider + passenger) are required (owner decision overrides the brief's "at least one"). The quote uses the sum of the chosen helmets' daily prices (`helmetDailyTotal`).
+  - **Booking flow:** form → helmets → review (reminder if not verified) → **safety agreement** (`/booking/agreement`, 8 rules including the 80 km/h limit, acceptance checkbox required) → success with an "agreement accepted" confirmation.
+  - **Identity verification** (`/verification`, `/verification/[step]`, `/verification/preview`, `features/verification/*`):
+    - NID front/back, licence front/back and a selfie, via camera or gallery (`expo-image-picker`), with document preview (retake/replace/remove).
+    - Status runs draft → pending → verified / rejected (`model.ts` reducer), saved on the device only.
+    - Photos are **never uploaded** and the screens say so. Review results are simulated by development-only buttons.
+    - The real flow (private Supabase storage + admin review) is still to come.
 - Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
 - **Request booking** and **Start listing** open an honest "coming soon" dialog until those milestones.

@@ -9,6 +9,7 @@ import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import { useBike, useRentalSettings } from '@/features/bikes/hooks';
 import { useBookingDraft } from '@/features/booking/BookingDraftProvider';
 import { BookingFormView } from '@/features/booking/components/BookingFormView';
+import { useHelmets } from '@/features/helmets/api';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -17,6 +18,7 @@ export default function BookingFormScreen() {
   const { session } = useAuth();
   const bikeQuery = useBike(bikeId);
   const settings = useRentalSettings();
+  const helmets = useHelmets();
   const { draft, start, update } = useBookingDraft();
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function BookingFormScreen() {
     );
   }
 
-  if (bikeQuery.isPending || settings.isPending || !draft || draft.bikeId !== bikeId) {
+  if (bikeQuery.isPending || settings.isPending || helmets.isPending || !draft || draft.bikeId !== bikeId) {
     return (
       <Screen>
         <LoadingSkeleton height={90} radius={16} />
@@ -81,9 +83,11 @@ export default function BookingFormScreen() {
     <BookingFormView
       bike={bike}
       settings={settings.data}
+      helmets={helmets.data ?? []}
       draft={draft}
       onChange={update}
       onBack={goBack}
+      onChooseHelmets={() => router.push('/booking/helmets')}
       onReview={() => router.push('/booking/review')}
     />
   );

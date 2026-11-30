@@ -1,5 +1,5 @@
 import { formatBDT } from '@bairho/shared';
-import { Check } from 'lucide-react-native';
+import { Check, ShieldCheck } from 'lucide-react-native';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,7 +18,7 @@ export interface BookingSuccessViewProps {
 }
 
 export function BookingSuccessView({ bike, booking, onDone, onViewBike }: BookingSuccessViewProps) {
-  const { draft, quote, reference } = booking;
+  const { draft, quote, reference, agreementAcceptedAt } = booking;
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface px-5">
       <View className="flex-1 items-center justify-center">
@@ -47,7 +47,20 @@ export function BookingSuccessView({ bike, booking, onDone, onViewBike }: Bookin
           </AppText>
         </View>
 
-        <View className="mt-6 w-full rounded-lg border border-line bg-surface-card p-4">
+        <View
+          accessible
+          accessibilityLabel={`Safety agreement accepted on ${formatDateTime(agreementAcceptedAt)}`}
+          className="mt-4 w-full flex-row items-center rounded-lg border border-success/40 bg-success-soft p-3">
+          <ShieldCheck size={18} color={colors.success.DEFAULT} />
+          <View className="ml-3 flex-1">
+            <AppText variant="bodySm" weight="bold" tone="success">
+              Safety agreement accepted
+            </AppText>
+            <AppText variant="caption">{formatDateTime(agreementAcceptedAt)} · helmets, 80 km/h limit, traffic laws</AppText>
+          </View>
+        </View>
+
+        <View className="mt-4 w-full rounded-lg border border-line bg-surface-card p-4">
           <View className="flex-row justify-between py-1">
             <AppText variant="bodySm" tone="secondary">
               Pickup

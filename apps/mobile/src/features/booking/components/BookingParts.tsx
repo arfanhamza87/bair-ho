@@ -10,7 +10,6 @@ import { areaLabel, bikeName, type Bike, type RentalSettings } from '@/types/bik
 import { cn } from '@/utils/cn';
 import { formatDateTime, formatDuration } from '@/utils/dates';
 
-import { HELMET_SIZES, type HelmetSize } from '../BookingDraftProvider';
 
 export const PERIOD_LABEL: Record<RentalPeriod, string> = { hour: 'Hourly', day: 'Daily', month: 'Monthly' };
 const PERIOD_UNIT: Record<RentalPeriod, string> = { hour: 'hour', day: 'day', month: 'month' };
@@ -79,47 +78,6 @@ export function DateTimeField({
   );
 }
 
-export function HelmetSizeRow({
-  label,
-  value,
-  onChange,
-  error,
-}: {
-  label: string;
-  value: HelmetSize | null;
-  onChange: (size: HelmetSize) => void;
-  error?: boolean;
-}) {
-  return (
-    <View className="flex-row items-center py-2">
-      <AppText variant="bodySm" weight="semibold" className="w-24">
-        {label}
-      </AppText>
-      <View className="flex-1 flex-row" style={{ gap: 8 }}>
-        {HELMET_SIZES.map((size) => {
-          const selected = value === size;
-          return (
-            <Pressable
-              key={size}
-              onPress={() => onChange(size)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${label} helmet size ${size}`}
-              className={cn(
-                'h-10 flex-1 items-center justify-center rounded-md border',
-                selected ? 'border-accent bg-accent-strong' : error ? 'border-danger bg-surface-card' : 'border-line bg-surface-card',
-              )}>
-              <AppText variant="bodySm" weight="bold">
-                {size}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
 function Line({ label, detail, value, tone }: { label: string; detail?: string; value: string; tone?: 'success' }) {
   return (
     <View accessible accessibilityLabel={`${label}${detail ? `, ${detail}` : ''}: ${value}`} className="flex-row items-start justify-between py-2">
@@ -143,11 +101,14 @@ export function PriceSummary({
   bike,
   period,
   settings,
+  helmetDescription,
 }: {
   quote: Quote;
   bike: Bike;
   period: RentalPeriod;
   settings: RentalSettings;
+  /** e.g. "Full Face Pro (M), Open Face City (L)" */
+  helmetDescription: string;
 }) {
   return (
     <View className="rounded-lg border border-line bg-surface-card p-4">
@@ -161,7 +122,7 @@ export function PriceSummary({
       />
       <Line
         label={`Helmets (${settings.helmetsPerBooking}: rider + passenger)`}
-        detail={`${formatDuration('day', quote.days)} × ${formatBDT(settings.helmetFeePerDay)} each`}
+        detail={`${helmetDescription || 'Not chosen yet'} · ${formatDuration('day', quote.days)}`}
         value={formatBDT(quote.helmetCharge)}
       />
       <Line

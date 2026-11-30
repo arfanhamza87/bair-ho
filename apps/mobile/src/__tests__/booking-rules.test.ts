@@ -13,8 +13,7 @@ const NOW = at(1, 9); // Tue 1 Dec 2026, 09:00
 const pricing = { hour: 180, day: 1200, month: 24000 };
 const base = {
   pricing,
-  helmets: 2,
-  helmetFeePerDay: 50,
+  helmetDailyTotal: 100, // e.g. ৳60 + ৳40 helmets
   delivery: false,
   deliveryFee: 150,
   depositRate: 0.5,
@@ -43,7 +42,7 @@ describe('calculateQuote', () => {
       units: 2,
       days: 2,
       rentalCharge: 2400,
-      helmetCharge: 200, // 2 helmets × 2 days × ৳50
+      helmetCharge: 200, // (৳60 + ৳40) × 2 days
       deliveryCharge: 0,
       serviceFee: 0,
       nonRefundableTotal: 2600,
@@ -81,8 +80,7 @@ describe('validateBooking', () => {
     period: 'day',
     pickupAt: at(2, 10),
     returnAt: at(4, 10),
-    riderHelmetSize: 'M',
-    passengerHelmetSize: 'L',
+    helmetCount: 2,
     delivery: false,
     deliveryAddress: '',
   };
@@ -132,9 +130,10 @@ describe('validateBooking', () => {
     expect(validateBooking({ ...valid, period: 'month', returnAt: at(20, 10) }, NOW).return).toMatch(/at least 30 days/);
   });
 
-  it('requires both helmet sizes', () => {
-    expect(validateBooking({ ...valid, passengerHelmetSize: null }, NOW).helmets).toMatch(/Both helmets are required/);
-    expect(validateBooking({ ...valid, riderHelmetSize: null }, NOW).helmets).toBeDefined();
+  it('requires exactly 2 helmets (rider + passenger)', () => {
+    expect(validateBooking({ ...valid, helmetCount: 0 }, NOW).helmets).toMatch(/Both are required/);
+    expect(validateBooking({ ...valid, helmetCount: 1 }, NOW).helmets).toBeDefined();
+    expect(validateBooking({ ...valid, helmetCount: 3 }, NOW).helmets).toBeDefined();
   });
 
   it('requires an address for delivery', () => {

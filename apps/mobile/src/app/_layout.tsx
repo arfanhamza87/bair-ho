@@ -14,6 +14,7 @@ import { isDev } from '@/config/env';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { LocationProvider } from '@/features/location/LocationProvider';
 import { OnboardingProvider, useOnboarding } from '@/features/onboarding/OnboardingProvider';
+import { VerificationProvider } from '@/features/verification/VerificationProvider';
 import { WishlistProvider } from '@/features/wishlist/WishlistProvider';
 import { useMyProfile } from '@/features/profile/hooks';
 import { isProfileComplete } from '@/features/profile/utils';
@@ -34,8 +35,10 @@ export default function RootLayout() {
         <OnboardingProvider>
           <LocationProvider>
             <WishlistProvider>
-              <StatusBar style="light" />
-              <RootNavigator />
+              <VerificationProvider>
+                <StatusBar style="light" />
+                <RootNavigator />
+              </VerificationProvider>
             </WishlistProvider>
           </LocationProvider>
         </OnboardingProvider>
@@ -113,6 +116,9 @@ function RootNavigator() {
             <Stack.Screen name="bike/[id]" />
             <Stack.Screen name="notifications" />
             <Stack.Screen name="booking" />
+            <Stack.Screen name="verification" />
+            <Stack.Screen name="verification/[step]" />
+            <Stack.Screen name="verification/preview" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           </Stack.Protected>
           <Stack.Protected guard={showOnboarding}>
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
