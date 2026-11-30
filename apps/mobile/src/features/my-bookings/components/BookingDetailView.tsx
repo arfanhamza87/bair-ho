@@ -1,3 +1,4 @@
+import { formatBDT, refundForCancellation } from '@bairho/shared';
 import {
   CalendarCheck,
   CalendarX,
@@ -36,6 +37,13 @@ function Terms({ items }: { items: readonly TermItem[] }) {
       ))}
     </View>
   );
+}
+
+function refundText(booking: StoredBooking): string {
+  if (!booking.cancelledAt) return '';
+  const refund = refundForCancellation(booking.quote, new Date(booking.pickupAt), new Date(booking.cancelledAt));
+  const rule = refund.full ? 'full refund, cancelled 24+ hours before pickup' : '50% of charges, cancelled within 24 hours of pickup';
+  return `Refund ${formatBDT(refund.total)} (${rule}; deposit returned in full). Preview: no payment was taken.`;
 }
 
 const Divider = () => <View className="border-t border-line" />;
@@ -100,7 +108,7 @@ export function BookingDetailView({
               Cancelled on {formatDateTime(new Date(booking.cancelledAt))}
             </AppText>
             <AppText variant="caption" className="mt-0.5">
-              Refund rules are still being finalised. No payment was taken in this preview.
+              {refundText(booking)}
             </AppText>
           </View>
         </View>

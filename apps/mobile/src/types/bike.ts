@@ -92,7 +92,7 @@ export interface RentalSettings {
   commissionRate: number;
   /** Flat doorstep delivery charge in taka. */
   deliveryFee: number;
-  /** Flat renter service fee per booking, in taka (non-refundable). */
+  /** Flat renter service fee per booking, in taka (refunded only on cancellation, see CANCELLATION_POLICY). */
   serviceFee: number;
 }
 

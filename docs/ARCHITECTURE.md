@@ -15,9 +15,10 @@ Motorcycle rental marketplace for Bangladesh. Renters book verified bikes from i
 | Listers | Individuals and rental shops (business owners) can both list. |
 | Security deposit | **Refundable, 50% of the rental total** (hours/days/months × rate), paid on top of the rental and returned after the return inspection. |
 | Commission | **30% of the rental total, taken from the owner** (owner receives 70%). Renters see listed prices unchanged. |
-| Renter service fee | **Flat ৳500 per booking**, non-refundable, in addition to the owner's 30% commission. Not part of the deposit calculation. |
+| Renter service fee | **Flat ৳500 per booking**, refunded only under the cancellation policy, in addition to the owner's 30% commission. Not part of the deposit calculation. |
 | Delivery fee | **৳150** flat for doorstep delivery by BairHo staff (pickup is free). |
 | Handover hours | **7:00 AM – 10:00 PM** for pickup and return. |
+| Cancellation | **Full refund 24 h or more before pickup; within 24 h, 50% of the charges** (rental, helmets, delivery and service fee) are refunded. The security deposit is always returned in full. `refundForCancellation` / `CANCELLATION_POLICY` in `packages/shared/src/booking.ts`. |
 | Money rules in code | `packages/shared/src/pricing.ts` (`securityDeposit`, `platformCommission`, `ownerPayout`). Rates are defaults that become admin-configurable. |
 
 Still open: helmet fee amount (sample ৳50 per helmet per day), late-return, fuel and damage policies.
@@ -161,13 +162,13 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
   - **My bookings** (Bookings tab, `features/my-bookings/*`): Upcoming / Active / Completed / Cancelled tabs. Status follows the dates (`model.ts`: before pickup → upcoming, during → active, after → completed; cancelled wins).
   - `BookingsProvider` saves bookings made in the app, cancellations and reviews on the device, **per account** (`bairho.bookings.v1.<userId>`, `guest` when signed out). Sample bookings (`mock-data/bookings.ts`, dates relative to now, read only via `my-bookings/api.ts`) are merged in and labelled "Sample".
   - Accepting the safety agreement now saves the booking; the success screen opens it.
-  - **Booking details** (`/my-bookings/[id]`): reference, dates, handover, helmets, agreement time, full price breakdown, rental terms, **cancel** (upcoming only; refund policy still open) and **write a review** (completed, once).
+  - **Booking details** (`/my-bookings/[id]`): reference, dates, handover, helmets, agreement time, full price breakdown, rental terms, **cancel** (upcoming only; the confirmation shows the refund under the cancellation policy) and **write a review** (completed, once).
   - **Profile tab**: header (photo, name, phone, email, verification badge) and grouped menu.
   - **Other screens:** `/wishlist`, `/reviews` and `/reviews/write`, `/notifications`, `/personal-info`, `/settings`, `/help`.
     - Notifications are derived from bookings and verification (`features/notifications/derive.ts`), not invented.
     - Personal information saves name and email to the **real** Supabase profile; the photo is local only (`PreferencesProvider`, `bairho.preferences.v1.<userId>`).
     - Settings: notification preferences (local), "Keep me signed in", language, version.
-    - Help: FAQs state decided rules only; no support contact yet.
+    - Help: FAQs state decided rules only (including cancellation); no support contact yet.
   - New design-system parts: `MenuGroup`, `MenuRow`, `SwitchRow` (`components/ui/MenuList.tsx`).
 - Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).

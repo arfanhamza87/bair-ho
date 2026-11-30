@@ -4,6 +4,7 @@ import {
   calculateQuote,
   generateBookingReference,
   isWithinOperatingHours,
+  refundForCancellation,
   validateBooking,
   type BookingDraftInput,
 } from '@bairho/shared';
@@ -153,5 +154,38 @@ describe('generateBookingReference', () => {
   it('is unlikely to repeat', () => {
     const refs = new Set(Array.from({ length: 200 }, () => generateBookingReference(NOW)));
     expect(refs.size).toBeGreaterThan(195);
+  });
+});
+
+describe('cancellation refunds', () => {
+  const quote = calculateQuote({
+    pricing: { hour: 180, day: 1200, month: 24000 },
+    period: 'day',
+    pickupAt: at(5, 10),
+    returnAt: at(7, 10),
+    helmetDailyTotal: 100,
+    delivery: true,
+    deliveryFee: 150,
+    depositRate: 0.5,
+    serviceFee: 500,
+  });
+  // Charges: 2 × 1,200 + 2 × 100 + 150 + 500 = 3,250; deposit 1,200.
+
+  it('refunds everything when cancelled 24 hours or more before pickup', () => {
+    expect(refundForCancellation(quote, at(5, 10), at(4, 10))).toEqual({
+      full: true,
+      chargesRefund: 3250,
+      depositRefund: 1200,
+      total: 4450,
+    });
+  });
+
+  it('refunds 50% of the charges (and the full deposit) within 24 hours', () => {
+    expect(refundForCancellation(quote, at(5, 10), at(4, 11))).toEqual({
+      full: false,
+      chargesRefund: 1625,
+      depositRefund: 1200,
+      total: 2825,
+    });
   });
 });

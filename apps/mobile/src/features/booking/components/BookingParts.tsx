@@ -130,7 +130,7 @@ export function PriceSummary({
   return (
     <View className="rounded-lg border border-line bg-surface-card p-4">
       <AppText variant="overline" tone="muted">
-        Charges (non-refundable)
+        Charges
       </AppText>
       <Line
         label="Motorcycle rental"

@@ -201,3 +201,38 @@ export function generateBookingReference(date: Date, random: () => number = Math
   }
   return `BH-${yy}${mm}${dd}-${suffix}`;
 }
+
+// ---------------------------------------------------------------------------
+// Cancellation and refunds (owner decision, 2026-11-30)
+// ---------------------------------------------------------------------------
+
+export const CANCELLATION_POLICY = {
+  /** Cancelling at least this many hours before pickup refunds all charges. */
+  fullRefundHours: 24,
+  /** Share of the charges refunded when cancelling later than that (before pickup). */
+  lateRefundRate: 0.5,
+} as const;
+
+export interface Refund {
+  /** True when cancelled at least `fullRefundHours` before pickup. */
+  full: boolean;
+  /** Charges returned (rental, helmets, delivery and service fee). */
+  chargesRefund: number;
+  /** The security deposit is always returned in full on cancellation. */
+  depositRefund: number;
+  total: number;
+}
+
+/**
+ * Refund for a booking cancelled before pickup. The deposit always comes back;
+ * the charges (including the service fee) are refunded in full 24 h or more before
+ * pickup, otherwise 50% (rounded down to whole taka).
+ */
+export function refundForCancellation(quote: Quote, pickupAt: Date, cancelledAt: Date): Refund {
+  const hoursBefore = (pickupAt.getTime() - cancelledAt.getTime()) / HOUR_MS;
+  const full = hoursBefore >= CANCELLATION_POLICY.fullRefundHours;
+  const chargesRefund = full
+    ? quote.nonRefundableTotal
+    : Math.floor(quote.nonRefundableTotal * CANCELLATION_POLICY.lateRefundRate);
+  return { full, chargesRefund, depositRefund: quote.deposit, total: chargesRefund + quote.deposit };
+}

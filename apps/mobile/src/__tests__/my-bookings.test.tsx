@@ -206,7 +206,8 @@ describe('BookingDetailView', () => {
 
   it('shows the cancellation notice for a cancelled booking', async () => {
     await renderDetail('sample-6');
-    expect(screen.getByText(/Refund rules are still being finalised/)).toBeTruthy();
+    // sample-6 was cancelled exactly 24 hours before pickup: full refund.
+    expect(screen.getByText(/full refund, cancelled 24\+ hours before pickup/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cancel booking' })).toBeNull();
   });
 });

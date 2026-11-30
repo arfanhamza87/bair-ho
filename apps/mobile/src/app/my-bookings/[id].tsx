@@ -1,3 +1,4 @@
+import { formatBDT, refundForCancellation } from '@bairho/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarX, CircleAlert } from 'lucide-react-native';
 import { useState } from 'react';
@@ -39,6 +40,10 @@ export default function MyBookingDetailScreen() {
 
   const now = new Date();
   const status = bookingStatus(booking, now);
+  const refund = refundForCancellation(booking.quote, new Date(booking.pickupAt), now);
+  const refundMessage = refund.full
+    ? `You'll get a full refund of ${formatBDT(refund.total)}, including your deposit.`
+    : `Pickup is less than 24 hours away, so 50% of the charges are refunded: ${formatBDT(refund.total)} including your full deposit.`;
 
   return (
     <>
@@ -62,7 +67,7 @@ export default function MyBookingDetailScreen() {
         visible={confirmCancel}
         icon={CalendarX}
         title="Cancel this booking?"
-        message="The bike will be released for other riders. Refund rules are still being finalised; no payment was taken in this preview."
+        message={`${refundMessage} The bike will be released for other riders. (Preview: no payment was taken.)`}
         confirmLabel="Cancel booking"
         cancelLabel="Keep booking"
         destructive

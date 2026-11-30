@@ -1,6 +1,6 @@
 /**
  * Help centre answers. Only DECIDED business rules are stated as fact; open
- * policies (cancellation/refunds, late returns, damage) say they are being finalised.
+ * policies (late returns, damage) say they are being finalised.
  */
 export interface Faq {
   question: string;
@@ -68,7 +68,7 @@ export const FAQ_SECTIONS: readonly FaqSection[] = [
       {
         question: 'Can I cancel a booking?',
         answer:
-          'You can cancel an upcoming booking from its details page. The cancellation and refund policy is still being finalised and will be shown here before launch.',
+          'You can cancel an upcoming booking from its details page. Cancel 24 hours or more before pickup for a full refund. If you cancel within 24 hours of pickup, half of the charges (rental, helmets, delivery and service fee) are refunded. Your security deposit is always returned in full.',
       },
     ],
   },
