@@ -20,6 +20,9 @@ Motorcycle rental marketplace for Bangladesh. Renters book verified bikes from i
 | Handover hours | **7:00 AM – 10:00 PM** for pickup and return. |
 | Cancellation | **Full refund 24 h or more before pickup; within 24 h, 50% of the charges** (rental, helmets, delivery and service fee) are refunded. The security deposit is always returned in full. `refundForCancellation` / `CANCELLATION_POLICY` in `packages/shared/src/booking.ts`. |
 | Listing a bike | Owners must submit their **identity verification** and the bike's **registration papers** (registration certificate front/back and tax token; insurance optional). **6 photos required** (front, back, both sides, dashboard, engine; up to 4 extra). Models not in the list are allowed (**Other**, checked by admin). **No age limit** on bikes. Rules in `packages/shared/src/listing.ts`. |
+| Owner acceptance | Booking requests must be **accepted by the owner within 12 hours** (or before pickup if sooner); unanswered requests expire and the renter is fully refunded. The renter side still confirms instantly in the preview and will change to "Waiting for owner". |
+| Late-cancel share | When a renter cancels within 24 h, the owner gets **70% of the rental part BairHo keeps** (50% of the rental). Early cancellations pay the owner nothing (full refund). |
+| Payouts | **Weekly to bKash**, every Monday for the previous Monday–Sunday. Rules in `packages/shared/src/owner.ts`. |
 | Money rules in code | `packages/shared/src/pricing.ts` (`securityDeposit`, `platformCommission`, `ownerPayout`). Rates are defaults that become admin-configurable. |
 
 Still open: helmet fee amount (sample ৳50 per helmet per day), late-return, fuel and damage policies.
@@ -177,6 +180,13 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
   - Submit needs identity verification submitted (pending or verified) and a declaration. It then shows **Pending admin approval** (`/list/submitted`); the tab becomes **My listings** (`/my-listings/[id]` read-only summary).
   - `OwnerProvider` saves owner details, the draft and submitted listings per account (`bairho.owner.v1.<userId>`). No upload, no real approval; pending listings do not appear in Explore.
   - New design-system part: `PhotoUploadTile`.
+- **Owner dashboard "My Garage"** (M11, frontend preview):
+  - Once owner details are saved, the List Bike tab becomes **My Garage** (`features/garage/*`) with Overview / Bikes / Requests / Earnings (`SegmentedControl`).
+  - **Overview:** bikes listed, active rentals, pending requests, completed rentals, gross rental value, estimated earnings, and requests waiting for an answer.
+  - **Bikes:** sample live bikes plus the owner's own pending listings. `/garage/[id]` offers view listing, edit listing (`/garage/edit`), update pricing (`/garage/pricing`), pause/resume and availability (`/garage/availability`, interactive block/unblock calendar; booked days locked).
+  - **Requests:** Pending / Accepted / Rejected (incl. expired and renter-cancelled) / Active / Completed. `/garage/request` has Accept and Reject (reason required); Accept is blocked if it overlaps an accepted booking or a blocked day.
+  - **Earnings:** gross, refund adjustments, 30% commission, net, and weekly payout history (`weeklyPayouts`).
+  - Sample bikes and requests: `mock-data/garage.ts` (read only via `garage/api.ts`), dates relative to now. Owner decisions and bike edits are saved per account (`bairho.garage.v1.<userId>`).
 - Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
 

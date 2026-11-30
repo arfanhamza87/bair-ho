@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import {
   CalendarDays,
   CirclePlus,
+  Warehouse,
   Compass,
   House,
   UserRound,
@@ -10,6 +11,7 @@ import {
 import type { ColorValue } from 'react-native';
 
 import { BottomNavigation } from '@/components/navigation';
+import { useOwner } from '@/features/listing/OwnerProvider';
 import { colors } from '@/theme';
 
 function tabIcon(Icon: LucideIcon) {
@@ -21,6 +23,8 @@ function tabIcon(Icon: LucideIcon) {
 }
 
 export default function TabsLayout() {
+  // Owners see their garage dashboard in this tab; everyone else the listing landing.
+  const { owner } = useOwner();
   return (
     <Tabs
       tabBar={(props) => <BottomNavigation {...props} />}
@@ -36,7 +40,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="list-bike"
-        options={{ title: 'List Bike', tabBarIcon: tabIcon(CirclePlus) }}
+        options={owner ? { title: 'My Garage', tabBarIcon: tabIcon(Warehouse) } : { title: 'List Bike', tabBarIcon: tabIcon(CirclePlus) }}
       />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon(UserRound) }} />
     </Tabs>

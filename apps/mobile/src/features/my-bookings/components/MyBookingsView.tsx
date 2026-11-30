@@ -1,9 +1,8 @@
 import { CalendarDays } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AppText, EmptyState } from '@/components/ui';
+import { EmptyState, SegmentedControl } from '@/components/ui';
 import type { Bike } from '@/types/bike';
-import { cn } from '@/utils/cn';
 
 import { BOOKING_TABS, bookingsForTab, type BookingTab, type StoredBooking } from '../model';
 import { BookingCard } from './BookingCard';
@@ -30,25 +29,15 @@ export function MyBookingsView({ bookings, bikes, now, tab, onChangeTab, onOpenB
   const list = bookingsForTab(bookings, tab, now);
   return (
     <View className="flex-1">
-      <View accessibilityRole="tablist" className="mt-5 flex-row rounded-md border border-line bg-surface-card p-1">
-        {BOOKING_TABS.map((item) => {
-          const selected = item.id === tab;
-          const count = bookingsForTab(bookings, item.id, now).length;
-          return (
-            <Pressable
-              key={item.id}
-              onPress={() => onChangeTab(item.id)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${item.label}, ${count}`}
-              className={cn('min-h-10 flex-1 items-center justify-center rounded-sm', selected && 'bg-accent-soft')}>
-              <AppText variant="caption" weight={selected ? 'bold' : 'medium'} tone={selected ? 'primary' : 'secondary'}>
-                {item.label}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SegmentedControl
+        className="mt-5"
+        value={tab}
+        onChange={onChangeTab}
+        options={BOOKING_TABS.map((item) => ({
+          ...item,
+          accessibilityLabel: `${item.label}, ${bookingsForTab(bookings, item.id, now).length}`,
+        }))}
+      />
 
       {list.length === 0 ? (
         <EmptyState

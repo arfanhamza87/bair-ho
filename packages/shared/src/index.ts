@@ -2,6 +2,7 @@ export * from './booking';
 export * from './constants';
 export * from './format';
 export * from './listing';
+export * from './owner';
 export * from './phone';
 export * from './pricing';
 export * from './schemas/auth';

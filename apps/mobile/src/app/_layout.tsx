@@ -13,6 +13,7 @@ import { EmptyState, Screen } from '@/components/ui';
 import { isDev } from '@/config/env';
 import { PreferencesProvider } from '@/features/account/PreferencesProvider';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { GarageProvider } from '@/features/garage/GarageProvider';
 import { OwnerProvider } from '@/features/listing/OwnerProvider';
 import { LocationProvider } from '@/features/location/LocationProvider';
 import { BookingsProvider } from '@/features/my-bookings/BookingsProvider';
@@ -42,8 +43,10 @@ export default function RootLayout() {
                 <BookingsProvider>
                   <PreferencesProvider>
                     <OwnerProvider>
-                      <StatusBar style="light" />
-                      <RootNavigator />
+                      <GarageProvider>
+                        <StatusBar style="light" />
+                        <RootNavigator />
+                      </GarageProvider>
                     </OwnerProvider>
                   </PreferencesProvider>
                 </BookingsProvider>
@@ -139,6 +142,11 @@ function RootNavigator() {
             <Stack.Screen name="list/[step]" />
             <Stack.Screen name="list/submitted" options={{ gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="my-listings/[id]" />
+            <Stack.Screen name="garage/[id]" />
+            <Stack.Screen name="garage/pricing" />
+            <Stack.Screen name="garage/edit" />
+            <Stack.Screen name="garage/availability" />
+            <Stack.Screen name="garage/request" />
           </Stack.Protected>
           <Stack.Protected guard={showOnboarding}>
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

@@ -20,5 +20,6 @@ export * from './Rating';
 export * from './Screen';
 export * from './SearchBar';
 export * from './SectionHeader';
+export * from './SegmentedControl';
 export * from './StatusBadge';
 export * from './TimeSlotPicker';

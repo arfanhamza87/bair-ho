@@ -2,26 +2,37 @@ import { firstIncompleteStep, LISTING_STEPS } from '@bairho/shared';
 import { router } from 'expo-router';
 import { CirclePlus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
 
-import { AppText, ConfirmationModal, PrimaryButton, Screen, SectionHeader } from '@/components/ui';
+import { AppText, ConfirmationModal, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import { useCatalog, useRentalSettings } from '@/features/bikes/hooks';
-import { ListingCard } from '@/features/listing/components/MyListings';
+import { GarageDashboard, type GarageSection } from '@/features/garage/components/GarageDashboard';
+import { useGarage } from '@/features/garage/GarageProvider';
+import { payouts, type RequestTab } from '@/features/garage/model';
 import { OwnerIntroView } from '@/features/listing/components/OwnerIntroView';
 import { listingTitle } from '@/features/listing/content';
 import { useOwner } from '@/features/listing/OwnerProvider';
+import { useMyProfile } from '@/features/profile/hooks';
 import { displayStatus } from '@/features/verification/model';
 import { useVerification } from '@/features/verification/VerificationProvider';
 
+/** "••••5678" from the account phone, for the payout line. */
+function maskedPhone(phone: string): string {
+  return phone ? `••••${phone.slice(-4)}` : '(number to be added)';
+}
+
 export default function ListBikeScreen() {
   const { session } = useAuth();
-  const { owner, draft, listings, startDraft, discardDraft } = useOwner();
+  const { data: profile } = useMyProfile();
+  const { owner, draft, startDraft, discardDraft } = useOwner();
+  const garage = useGarage();
   const catalog = useCatalog();
   const settings = useRentalSettings();
   const verification = useVerification();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [section, setSection] = useState<GarageSection>('overview');
+  const [requestTab, setRequestTab] = useState<RequestTab>('pending');
 
   if (!session) {
     return (
@@ -57,47 +68,48 @@ export default function ListBikeScreen() {
     router.push({ pathname: '/list/[step]', params: { step } });
   }
 
+  // Owners (owner details saved) get the dashboard; everyone else the landing screen.
+  if (owner) {
+    const now = new Date();
+    return (
+      <Screen>
+        <AppText variant="heading">My Garage</AppText>
+        <GarageDashboard
+          bikes={garage.bikes}
+          requests={garage.requests}
+          payouts={payouts(garage.requests, now, commissionRate)}
+          now={now}
+          commissionRate={commissionRate}
+          section={section}
+          onChangeSection={setSection}
+          requestTab={requestTab}
+          onChangeRequestTab={setRequestTab}
+          onOpenBike={(bike) =>
+            bike.source === 'listing'
+              ? router.push({ pathname: '/my-listings/[id]', params: { id: bike.id } })
+              : router.push({ pathname: '/garage/[id]', params: { id: bike.id } })
+          }
+          onOpenRequest={(id) => router.push({ pathname: '/garage/request', params: { id } })}
+          onAddBike={start}
+          onContinueDraft={draft ? continueDraft : undefined}
+          draftTitle={draft ? listingTitle(draft, models) : undefined}
+          payoutAccount={maskedPhone(profile?.phone ?? session.user.phone ?? '')}
+        />
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
-      <AppText variant="heading">{listings.length ? 'My listings' : 'List your bike'}</AppText>
-
-      {listings.length ? (
-        <View>
-          <View className="mt-5" style={{ gap: 10 }}>
-            {listings.map((listing) => (
-              <ListingCard
-                key={listing.id}
-                listing={listing}
-                models={models}
-                onPress={() => router.push({ pathname: '/my-listings/[id]', params: { id: listing.id } })}
-              />
-            ))}
-          </View>
-          {draft ? (
-            <View className="mt-6">
-              <SectionHeader title="Draft" />
-              <AppText variant="bodySm" tone="secondary" className="mt-1">
-                {listingTitle(draft, models)} · saved on this phone
-              </AppText>
-              <View className="mt-3 flex-row" style={{ gap: 8 }}>
-                <PrimaryButton label="Continue listing" onPress={continueDraft} className="flex-1" />
-              </View>
-            </View>
-          ) : (
-            <PrimaryButton label="List another bike" leftIcon={CirclePlus} onPress={start} className="mt-6" />
-          )}
-        </View>
-      ) : (
-        <OwnerIntroView
-          commissionRate={commissionRate}
-          draft={draft}
-          draftTitle={draft ? listingTitle(draft, models) : undefined}
-          onStart={start}
-          onContinue={continueDraft}
-          onDiscard={() => setConfirmDiscard(true)}
-        />
-      )}
-
+      <AppText variant="heading">List your bike</AppText>
+      <OwnerIntroView
+        commissionRate={commissionRate}
+        draft={draft}
+        draftTitle={draft ? listingTitle(draft, models) : undefined}
+        onStart={start}
+        onContinue={continueDraft}
+        onDiscard={() => setConfirmDiscard(true)}
+      />
       <ConfirmationModal
         visible={confirmDiscard}
         icon={Trash2}
