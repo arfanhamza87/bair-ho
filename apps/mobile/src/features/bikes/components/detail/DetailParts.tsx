@@ -1,4 +1,4 @@
-import { formatBDT } from '@bairho/shared';
+import { DEPOSIT_RATE, formatBDT, securityDeposit } from '@bairho/shared';
 import {
   BadgeCheck,
   Check,
@@ -71,9 +71,9 @@ export function PricingCard({ bike, settings }: { bike: Bike; settings: RentalSe
       <View className="mt-4">
         <PriceRow
           icon={Wallet}
-          label="Security deposit"
-          hint="Refundable after the return inspection"
-          value={formatBDT(bike.deposit)}
+          label={`Security deposit (${Math.round((settings?.depositRate ?? DEPOSIT_RATE) * 100)}%)`}
+          hint="Of your rental total, refunded after the return check. Shown for 1 day."
+          value={formatBDT(securityDeposit(bike.pricing.day, settings?.depositRate))}
         />
         {settings ? (
           <PriceRow
@@ -85,7 +85,7 @@ export function PricingCard({ bike, settings }: { bike: Bike; settings: RentalSe
         ) : null}
       </View>
       <AppText variant="caption" tone="muted" className="mt-1">
-        Sample deposit and helmet charges for preview. Final amounts are confirmed at booking.
+        The helmet charge is a sample figure. Your exact total is shown before you confirm a booking.
       </AppText>
     </View>
   );
@@ -187,7 +187,7 @@ export function LocationCard({ bike }: { bike: Bike }) {
         <View className="mt-3 flex-row items-center">
           <Truck size={16} color={bike.doorstepDelivery ? colors.success.DEFAULT : colors.content.muted} />
           <AppText variant="bodySm" tone={bike.doorstepDelivery ? 'success' : 'secondary'} className="ml-2">
-            {bike.doorstepDelivery ? 'Doorstep delivery available' : 'Pickup only'}
+            {bike.doorstepDelivery ? 'Doorstep delivery by BairHo staff' : 'Pickup only'}
           </AppText>
         </View>
       </View>

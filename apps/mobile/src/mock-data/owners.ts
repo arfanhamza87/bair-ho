@@ -2,6 +2,8 @@
  * DEVELOPMENT-ONLY fictional owners. Names are invented for preview; they are not
  * real people or businesses. Never import this outside src/features/bikes/api.ts.
  */
+import { COMMISSION_RATE, DEPOSIT_RATE } from '@bairho/shared';
+
 import type { BikeOwner, RentalSettings } from '@/types/bike';
 
 export const MOCK_OWNERS: readonly BikeOwner[] = [
@@ -16,10 +18,12 @@ export const MOCK_OWNERS: readonly BikeOwner[] = [
 ];
 
 /**
- * SAMPLE platform settings. The owner has not decided these figures yet; they
- * will become admin-configurable settings (see docs/ARCHITECTURE.md).
+ * Platform settings. Deposit (50%) and commission (30%) are the owner's decisions;
+ * the helmet fee is still a SAMPLE figure. All become admin-configurable later.
  */
 export const MOCK_RENTAL_SETTINGS: RentalSettings = {
   helmetsPerBooking: 2,
   helmetFeePerDay: 50,
+  depositRate: DEPOSIT_RATE,
+  commissionRate: COMMISSION_RATE,
 };

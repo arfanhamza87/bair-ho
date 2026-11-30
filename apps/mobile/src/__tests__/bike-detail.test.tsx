@@ -43,10 +43,9 @@ async function renderDetail(bike: Bike, overrides: Partial<Parameters<typeof Bik
 }
 
 describe('sample detail data', () => {
-  it('every listing has a real owner, a deposit, a description and features', () => {
+  it('every listing has a real owner, a description and features', () => {
     for (const listing of MOCK_LISTINGS) {
       expect(MOCK_OWNERS.some((owner) => owner.id === listing.ownerId)).toBe(true);
-      expect(listing.deposit).toBeGreaterThan(0);
       expect(listing.description.length).toBeGreaterThan(20);
       expect(listing.features.length).toBeGreaterThan(0);
     }
@@ -123,7 +122,9 @@ describe('BikeDetailView', () => {
     expect(screen.getByText('৳450')).toBeTruthy();
     expect(screen.getAllByText('৳3,200').length).toBeGreaterThan(0);
     expect(screen.getByText('৳60,000')).toBeTruthy();
-    expect(screen.getByText('৳20,000')).toBeTruthy(); // deposit
+    // Deposit is 50% of the rental total; shown for 1 day: 50% of ৳3,200.
+    expect(screen.getByText('Security deposit (50%)')).toBeTruthy();
+    expect(screen.getByText('৳1,600')).toBeTruthy();
     expect(screen.getByText('Helmets (2 included)')).toBeTruthy();
     expect(screen.getByText('৳50/day')).toBeTruthy();
   });

@@ -11,7 +11,7 @@ const STEPS: { icon: LucideIcon; title: string; description: string }[] = [
   { icon: Camera, title: 'Add your bike', description: 'Model, photos, prices and where it is parked.' },
   { icon: FileCheck, title: 'Upload papers', description: 'Registration, tax token, fitness and insurance.' },
   { icon: BadgeCheck, title: 'Get verified', description: 'Our team checks your bike and documents.' },
-  { icon: Wallet, title: 'Start earning', description: 'Approve requests and earn from every rental.' },
+  { icon: Wallet, title: 'Start earning', description: 'You keep 70% of every rental. BairHo handles delivery, document checks and helmets.' },
 ];
 
 export default function ListBikeScreen() {

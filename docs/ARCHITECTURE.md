@@ -6,16 +6,18 @@ Motorcycle rental marketplace for Bangladesh. Renters book verified bikes from i
 
 | Topic | Decision |
 |---|---|
-| Helmets | BairHo supplies helmets from its own stock; owners may also offer their own helmets for rent. A passenger helmet is mandatory too. |
+| Helmets | BairHo supplies helmets from its own stock; owners may also offer their own helmets for rent. **Two helmets (rider + passenger) are required on every booking**, even for solo riders. |
 | Login | Phone OTP only. Email/test OTP is acceptable during development. |
 | Payments | Online payment from launch (SSLCommerz / bKash). |
-| Rental units | Hourly, daily and weekly pricing. |
-| Handover | Doorstep delivery supported; renter's papers (NID, licence) are checked on the spot at handover. |
+| Rental units | Hourly, daily and monthly pricing (monthly replaced weekly per the M4 brief). |
+| Handover | Doorstep delivery supported. **BairHo staff** deliver the bike and check the renter's papers (NID, licence) on the spot at handover. |
 | Language | English only. |
 | Listers | Individuals and rental shops (business owners) can both list. |
-| Deposit / commission | Not decided yet, so stored as admin-configurable platform settings, not hard-coded. |
+| Security deposit | **Refundable, 50% of the rental total** (hours/days/months × rate), paid on top of the rental and returned after the return inspection. |
+| Commission | **30% of the rental total, taken from the owner** (owner receives 70%). Renters see listed prices unchanged. |
+| Money rules in code | `packages/shared/src/pricing.ts` (`securityDeposit`, `platformCommission`, `ownerPayout`). Rates are defaults that become admin-configurable. |
 
-Still to clarify before the milestones that need them: whether the passenger helmet is required on every booking or only when riding with a passenger (M8), and who performs doorstep delivery, owner or BairHo staff (M8/M10).
+Still open: helmet fee amount (sample ৳50 per helmet per day), whether doorstep delivery has its own fee, late-return, fuel and damage policies.
 
 ## System overview
 

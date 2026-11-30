@@ -17,6 +17,6 @@ export const HOME_HIGHLIGHTS: readonly InfoItem[] = [
   {
     icon: Clock,
     title: 'Rent your way',
-    description: 'By the hour, day or month, with doorstep delivery from many owners.',
+    description: 'By the hour, day or month, with doorstep delivery by BairHo staff.',
   },
 ];

@@ -88,6 +88,10 @@ export interface RentalSettings {
   helmetsPerBooking: number;
   /** Charge per helmet per rental day, in taka. */
   helmetFeePerDay: number;
+  /** Refundable security deposit as a share of the rental total (0.5 = 50%). */
+  depositRate: number;
+  /** BairHo commission as a share of the rental total (0.3 = 30%). */
+  commissionRate: number;
 }
 
 export interface ServiceArea {
@@ -127,8 +131,6 @@ export interface Bike {
   condition: BikeCondition;
   /** Odometer reading in km, if the owner provided it. */
   odometerKm?: number;
-  /** Refundable security deposit in taka. */
-  deposit: number;
   description: string;
   features: string[];
 }
