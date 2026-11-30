@@ -7,7 +7,7 @@ import { PriceTag } from '@/components/ui/PriceTag';
 import { Rating } from '@/components/ui/Rating';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors } from '@/theme';
-import { areaLabel, bikeName, type Bike } from '@/types/bike';
+import { areaLabel, bikeName, type Bike, type BikePricing } from '@/types/bike';
 import { cn } from '@/utils/cn';
 
 import { BikeImage } from './BikeImage';
@@ -24,6 +24,8 @@ export interface BikeCardProps {
    */
   variant?: 'featured' | 'compact' | 'list';
   onPress?: () => void;
+  /** Which price compact/list cards show (default: day). */
+  priceUnit?: keyof BikePricing;
   /** Fixed width, for horizontal carousels. */
   width?: DimensionValue;
   className?: string;
@@ -33,13 +35,14 @@ export function BikeCard({
   bike,
   categoryLabel,
   variant = 'featured',
+  priceUnit = 'day',
   onPress,
   width,
   className,
 }: BikeCardProps) {
   const name = bikeName(bike);
   const specs = `${categoryLabel} · ${bike.model.engineCc}cc`;
-  const a11yLabel = `${name}, ${specs}, ${areaLabel(bike.area)}, ${formatBDT(bike.pricing.day)} per day, rated ${bike.rating.toFixed(1)}, ${bike.availability}`;
+  const a11yLabel = `${name}, ${specs}, ${areaLabel(bike.area)}, ${formatBDT(bike.pricing[priceUnit])} per ${priceUnit}, rated ${bike.rating.toFixed(1)}, ${bike.availability}`;
   const pressStyle = ({ pressed }: { pressed: boolean }) => ({
     width,
     transform: [{ scale: pressed ? 0.985 : 1 }],
@@ -70,7 +73,7 @@ export function BikeCard({
             <Rating value={bike.rating} reviewCount={bike.reviewCount} className="mt-1.5" />
           </View>
           <View className="mt-2 flex-row items-center justify-between">
-            <PriceTag amount={bike.pricing.day} size="sm" />
+            <PriceTag amount={bike.pricing[priceUnit]} unit={priceUnit} size="sm" />
             {bike.availability === 'available' ? null : <StatusBadge status={bike.availability} />}
           </View>
         </View>
@@ -95,7 +98,7 @@ export function BikeCard({
             {specs}
           </AppText>
           <View className="mt-2 flex-row items-center justify-between">
-            <PriceTag amount={bike.pricing.day} size="sm" />
+            <PriceTag amount={bike.pricing[priceUnit]} unit={priceUnit} size="sm" />
             <Rating value={bike.rating} />
           </View>
         </View>

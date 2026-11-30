@@ -13,6 +13,7 @@ export interface FilterChipProps {
   icon?: LucideIcon;
   /** Icon after the label, e.g. a chevron for chips that open a picker. */
   trailingIcon?: LucideIcon;
+  accessibilityHint?: string;
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export function FilterChip({
   onPress,
   icon: Icon,
   trailingIcon: TrailingIcon,
+  accessibilityHint,
   className,
 }: FilterChipProps) {
   const iconColor = selected ? colors.content.DEFAULT : colors.content.secondary;
@@ -32,6 +34,7 @@ export function FilterChip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
       style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
       className={cn(
         'min-h-10 flex-row items-center rounded-full border px-4',

@@ -10,10 +10,12 @@ export interface BottomSheetProps {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  /** Fixed area under the scrolling content (e.g. Apply / Reset buttons). */
+  footer?: ReactNode;
 }
 
 /** Slide-up panel for pickers (area, sort). Tap the backdrop or back button to close. */
-export function BottomSheet({ visible, onClose, title, subtitle, children }: BottomSheetProps) {
+export function BottomSheet({ visible, onClose, title, subtitle, children, footer }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -31,7 +33,7 @@ export function BottomSheet({ visible, onClose, title, subtitle, children }: Bot
         />
         <View
           accessibilityViewIsModal
-          className="max-h-[80%] rounded-t-xl border-t border-line bg-surface-secondary"
+          className="max-h-[88%] rounded-t-xl border-t border-line bg-surface-secondary"
           style={{ paddingBottom: Math.max(insets.bottom, 16) }}>
           <View className="items-center pt-3">
             <View className="h-1 w-10 rounded-full bg-line-strong" />
@@ -47,6 +49,7 @@ export function BottomSheet({ visible, onClose, title, subtitle, children }: Bot
           <ScrollView className="px-5" showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
+          {footer ? <View className="border-t border-line px-5 pt-3">{footer}</View> : null}
         </View>
       </View>
     </Modal>

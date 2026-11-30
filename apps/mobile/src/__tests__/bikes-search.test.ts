@@ -64,7 +64,7 @@ describe('searchBikes', () => {
   });
 
   it('filters by model', () => {
-    const results = searchBikes(bikes, { modelId: 'yamaha-r15-v4' }, categories);
+    const results = searchBikes(bikes, { modelIds: ['yamaha-r15-v4'] }, categories);
     expect(names(results)).toEqual(['Yamaha R15 V4']);
   });
 

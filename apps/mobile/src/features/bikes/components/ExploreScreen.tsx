@@ -1,4 +1,4 @@
-import { ArrowUpDown, Check, ChevronDown, CloudOff, MapPin, SearchX } from 'lucide-react-native';
+import { ArrowUpDown, Check, CloudOff, MapPin, SearchX, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -11,128 +11,164 @@ import {
   LoadingSkeleton,
   Screen,
   SearchBar,
+  SectionHeader,
 } from '@/components/ui';
 import { useBikes, useCatalog } from '@/features/bikes/hooks';
 import { openBike, type ExploreParams } from '@/features/bikes/navigation';
-import { searchBikes, SORT_OPTIONS, type BikeSort } from '@/features/bikes/search';
+import {
+  countActiveFilters,
+  popularBikes,
+  recommendedBikes,
+  searchBikes,
+  SORT_OPTIONS,
+  type BikeFilters,
+} from '@/features/bikes/search';
 import { HorizontalList } from '@/features/home/components/HorizontalList';
-import { LocationPickerSheet } from '@/features/location/components/LocationPickerSheet';
 import { useLocation } from '@/features/location/LocationProvider';
 import { colors } from '@/theme';
 import type { BikeCategoryId } from '@/types/bike';
 import { cn } from '@/utils/cn';
+
+import { activeFilterChips } from '../filter-chips';
+import { FilterSheet } from './FilterSheet';
+
+function initialFilters(initial: ExploreParams): BikeFilters {
+  return {
+    query: initial.q ?? '',
+    category: initial.category ?? null,
+    modelIds: initial.model ? [initial.model] : [],
+    sort: initial.sort ?? 'recommended',
+    period: 'day',
+  };
+}
 
 export function ExploreScreen({ initial }: { initial: ExploreParams }) {
   const catalog = useCatalog();
   const bikesQuery = useBikes();
   const { areaId, setAreaId } = useLocation();
 
-  const [query, setQuery] = useState(initial.q ?? '');
-  const [category, setCategory] = useState<BikeCategoryId | null>(initial.category ?? null);
-  const [modelId, setModelId] = useState<string | null>(initial.model ?? null);
-  const [sort, setSort] = useState<BikeSort>(initial.sort ?? 'recommended');
+  const [filters, setFilters] = useState<BikeFilters>(() => initialFilters(initial));
+  const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
-  const [areaOpen, setAreaOpen] = useState(false);
 
   const categories = catalog.data?.categories ?? [];
-  const models = catalog.data?.models ?? [];
   const areas = catalog.data?.areas ?? [];
+  const bikes = bikesQuery.data ?? [];
   const area = areas.find((item) => item.id === areaId) ?? null;
-  const categoryModels = category ? models.filter((model) => model.category === category) : [];
+  const period = filters.period ?? 'day';
   const categoryLabel = (id: BikeCategoryId) =>
     categories.find((item) => item.id === id)?.label ?? id;
 
-  const results = searchBikes(
-    bikesQuery.data ?? [],
-    { query, category, modelId, areaId, sort },
-    categories,
-  );
+  const full: BikeFilters = { ...filters, areaId };
+  const results = searchBikes(bikes, full, categories);
+  const activeCount = countActiveFilters(full);
+  const chips = activeFilterChips(filters, catalog.data);
+  const hasQuery = Boolean(filters.query?.trim());
+  const showDiscovery = !hasQuery && activeCount === 0;
   const isLoading = bikesQuery.isPending || catalog.isPending;
-  const hasFilters = Boolean(query || category || modelId || areaId);
-  const sortLabel = SORT_OPTIONS.find((option) => option.id === sort)?.label ?? 'Sort';
+  const sortLabel = SORT_OPTIONS.find((option) => option.id === filters.sort)?.label ?? 'Sort';
 
-  function selectCategory(next: BikeCategoryId | null) {
-    setCategory(next);
-    setModelId(null);
-  }
+  const update = (patch: Partial<BikeFilters>) => setFilters((current) => ({ ...current, ...patch }));
 
-  function clearFilters() {
-    setQuery('');
-    selectCategory(null);
+  function clearAll() {
+    setFilters((current) => ({ ...initialFilters({}), sort: current.sort, period: current.period }));
     setAreaId(null);
   }
+
+  const renderCard = (bike: (typeof results)[number], variant: 'list' | 'compact') => (
+    <BikeCard
+      key={bike.id}
+      bike={bike}
+      variant={variant}
+      priceUnit={period}
+      categoryLabel={categoryLabel(bike.model.category)}
+      onPress={() => openBike(bike.id)}
+      width={variant === 'compact' ? 200 : undefined}
+      className={variant === 'list' ? 'mb-3' : undefined}
+    />
+  );
 
   return (
     <Screen>
       <AppText variant="heading">Explore</AppText>
       <AppText tone="secondary" className="mt-1">
-        Search by model, brand, category or location.
+        Find the right motorcycle for your ride.
       </AppText>
 
       <SearchBar
         className="mt-5"
-        value={query}
-        onChangeText={setQuery}
-        placeholder="e.g. R15, Suzuki, Adventure, Mirpur"
+        value={filters.query ?? ''}
+        onChangeText={(text) => update({ query: text })}
+        placeholder="Search R15, Gixxer, NX200, V-Strom…"
         autoFocus={initial.focus === '1'}
+        onFilterPress={() => setFilterOpen(true)}
+        activeFilterCount={activeCount}
       />
 
-      {/* Area + categories */}
+      {/* Category tabs */}
       <View className="-mx-5 mt-4">
         <HorizontalList gap={8}>
           <FilterChip
-            label={area ? area.name : 'Anywhere'}
-            icon={MapPin}
-            trailingIcon={ChevronDown}
-            selected={Boolean(area)}
-            onPress={() => setAreaOpen(true)}
+            label="All"
+            selected={!filters.category}
+            onPress={() => update({ category: null, modelIds: [] })}
           />
-          <FilterChip label="All bikes" selected={!category} onPress={() => selectCategory(null)} />
           {categories.map((item) => (
             <FilterChip
               key={item.id}
               label={item.label}
-              selected={category === item.id}
-              onPress={() => selectCategory(category === item.id ? null : item.id)}
+              selected={filters.category === item.id}
+              onPress={() =>
+                update({
+                  category: filters.category === item.id ? null : item.id,
+                  brands: [],
+                  modelIds: [],
+                })
+              }
             />
           ))}
         </HorizontalList>
       </View>
 
-      {/* Models of the selected category */}
-      {categoryModels.length > 0 ? (
+      {/* Active filters */}
+      {chips.length > 0 || area ? (
         <View className="-mx-5 mt-3">
           <HorizontalList gap={8}>
-            <FilterChip label="All models" selected={!modelId} onPress={() => setModelId(null)} />
-            {categoryModels.map((model) => (
+            {area ? (
               <FilterChip
-                key={model.id}
-                label={model.name}
-                selected={modelId === model.id}
-                onPress={() => setModelId(modelId === model.id ? null : model.id)}
+                label={area.name}
+                icon={MapPin}
+                trailingIcon={X}
+                selected
+                onPress={() => setAreaId(null)}
+                accessibilityHint="Removes this filter"
               />
-            ))}
+            ) : null}
+            {chips
+              .filter((chip) => chip.key !== 'category')
+              .map((chip) => (
+                <FilterChip
+                  key={chip.key}
+                  label={chip.label}
+                  trailingIcon={X}
+                  selected
+                  onPress={() => setFilters((current) => chip.remove(current))}
+                  accessibilityHint="Removes this filter"
+                />
+              ))}
+            <Pressable
+              onPress={clearAll}
+              accessibilityRole="button"
+              accessibilityLabel="Clear filters"
+              hitSlop={8}
+              className="min-h-10 justify-center px-2">
+              <AppText variant="bodySm" weight="semibold" tone="accent">
+                Clear filters
+              </AppText>
+            </Pressable>
           </HorizontalList>
         </View>
       ) : null}
-
-      {/* Result count + sort */}
-      <View className="mb-3 mt-6 flex-row items-center justify-between">
-        <AppText variant="bodySm" weight="semibold" tone="secondary" accessibilityLiveRegion="polite">
-          {isLoading ? 'Loading bikes…' : `${results.length} ${results.length === 1 ? 'bike' : 'bikes'}`}
-        </AppText>
-        <Pressable
-          onPress={() => setSortOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={`Sort: ${sortLabel}. Change sorting`}
-          hitSlop={10}
-          className="flex-row items-center">
-          <ArrowUpDown size={15} color={colors.accent.text} />
-          <AppText variant="bodySm" weight="semibold" tone="accent" className="ml-1.5">
-            {sortLabel}
-          </AppText>
-        </Pressable>
-      </View>
 
       {catalog.isError || bikesQuery.isError ? (
         <EmptyState
@@ -146,38 +182,88 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
           }}
         />
       ) : isLoading ? (
-        [0, 1, 2, 3].map((key) => (
-          <LoadingSkeleton key={key} height={120} radius={16} style={{ marginBottom: 12 }} />
-        ))
-      ) : results.length === 0 ? (
-        <EmptyState
-          icon={SearchX}
-          title="No bikes match"
-          message="Try another model or category, or search anywhere in Bangladesh."
-          actionLabel={hasFilters ? 'Clear filters' : undefined}
-          onAction={hasFilters ? clearFilters : undefined}
-        />
+        <View className="mt-6">
+          {[0, 1, 2, 3].map((key) => (
+            <LoadingSkeleton key={key} height={120} radius={16} style={{ marginBottom: 12 }} />
+          ))}
+        </View>
       ) : (
-        results.map((bike) => (
-          <BikeCard
-            key={bike.id}
-            bike={bike}
-            variant="list"
-            categoryLabel={categoryLabel(bike.model.category)}
-            onPress={() => openBike(bike.id)}
-            className="mb-3"
-          />
-        ))
+        <>
+          {showDiscovery ? (
+            <>
+              <View className="mt-8">
+                <SectionHeader title="Recommended for you" subtitle="Top rated and ready to ride" />
+                <View className="-mx-5">
+                  <HorizontalList>
+                    {recommendedBikes(bikes, null).map((bike) => renderCard(bike, 'compact'))}
+                  </HorizontalList>
+                </View>
+              </View>
+              <View className="mt-8">
+                <SectionHeader title="Popular motorcycles" subtitle="Most-rented by riders" />
+                <View className="-mx-5">
+                  <HorizontalList>
+                    {popularBikes(bikes).map((bike) => renderCard(bike, 'compact'))}
+                  </HorizontalList>
+                </View>
+              </View>
+            </>
+          ) : null}
+
+          {/* Result count + sort */}
+          <View className="mb-3 mt-8 flex-row items-center justify-between">
+            <View>
+              {showDiscovery ? (
+                <AppText variant="section">All motorcycles</AppText>
+              ) : (
+                <AppText variant="section">Results</AppText>
+              )}
+              <AppText variant="bodySm" tone="secondary" accessibilityLiveRegion="polite">
+                {results.length === 1 ? '1 bike' : `${results.length} bikes`}
+              </AppText>
+            </View>
+            <Pressable
+              onPress={() => setSortOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`Sort: ${sortLabel}. Change sorting`}
+              hitSlop={10}
+              className="flex-row items-center rounded-full border border-line bg-surface-card px-3 py-2">
+              <ArrowUpDown size={15} color={colors.accent.text} />
+              <AppText variant="bodySm" weight="semibold" className="ml-1.5">
+                {sortLabel}
+              </AppText>
+            </Pressable>
+          </View>
+
+          {results.length === 0 ? (
+            <EmptyState
+              icon={SearchX}
+              title="No bikes match"
+              message="Try another model, widen the price range or remove a filter."
+              actionLabel={hasQuery || activeCount > 0 ? 'Clear filters' : undefined}
+              onAction={
+                hasQuery || activeCount > 0
+                  ? () => {
+                      clearAll();
+                      update({ query: '' });
+                    }
+                  : undefined
+              }
+            />
+          ) : (
+            results.map((bike) => renderCard(bike, 'list'))
+          )}
+        </>
       )}
 
-      <BottomSheet visible={sortOpen} onClose={() => setSortOpen(false)} title="Sort bikes">
+      <BottomSheet visible={sortOpen} onClose={() => setSortOpen(false)} title="Sort by">
         {SORT_OPTIONS.map((option) => {
-          const selected = option.id === sort;
+          const selected = option.id === filters.sort;
           return (
             <Pressable
               key={option.id}
               onPress={() => {
-                setSort(option.id);
+                update({ sort: option.id });
                 setSortOpen(false);
               }}
               accessibilityRole="radio"
@@ -196,13 +282,20 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
         })}
       </BottomSheet>
 
-      <LocationPickerSheet
-        visible={areaOpen}
-        onClose={() => setAreaOpen(false)}
-        areas={areas}
-        selectedAreaId={areaId}
-        onSelect={setAreaId}
-      />
+      {filterOpen && catalog.data ? (
+        <FilterSheet
+          onClose={() => setFilterOpen(false)}
+          initial={filters}
+          initialAreaId={areaId}
+          catalog={catalog.data}
+          bikes={bikes}
+          onApply={(next, nextArea) => {
+            setFilters(next);
+            setAreaId(nextArea);
+            setFilterOpen(false);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }
