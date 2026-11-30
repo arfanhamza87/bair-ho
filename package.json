@@ -9,6 +9,12 @@
   "scripts": {
     "mobile": "npm run start --workspace=@bairho/mobile",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present"
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types typescript --remote --schema public > packages/shared/src/database.types.ts"
+  },
+  "devDependencies": {
+    "supabase": "^3.4.0"
   }
 }

@@ -12,6 +12,7 @@ Mobile-specific Expo guidance: [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md). E
 - Don't delete working functionality without explaining why.
 - Sample data lives only in `apps/mobile/src/dev/` (or `supabase/seed.sql`), never in production paths.
 - Never put the Supabase service-role key or other secrets in the mobile app.
+- Commits are authored by the owner only: do NOT add `Co-Authored-By: Claude` (or any AI attribution) to commit messages or PR descriptions.
 
 ## Commands (run from repo root)
 
@@ -20,8 +21,17 @@ npm install                  # install all workspaces
 npm run mobile               # start Expo dev server
 npm run typecheck            # tsc across workspaces
 npm run lint                 # eslint across workspaces
-npm test --workspace=@bairho/mobile
+npm test                     # unit tests across workspaces
+npm run db:push              # apply new supabase/migrations to the linked project
+npm run db:types             # regenerate packages/shared/src/database.types.ts
 ```
+
+## Supabase
+
+- Dev project: `bairho-dev` (Mumbai, free plan), linked via the CLI. DB password lives in `supabase/.env.local` (git-ignored).
+- Every schema change is a new file in `supabase/migrations/` (`npx supabase migration new <name>`), with RLS enabled in the same migration. Never edit tables in the dashboard.
+- Auth settings live in `supabase/config.jsonc`. Always run `npx supabase config diff` before `npx supabase config push`.
+- The test phone number `8801700000001` / `123456` is for development only and must be removed before launch.
 
 Add mobile dependencies with `npx expo install <pkg>` from `apps/mobile` (picks SDK-compatible versions).
 

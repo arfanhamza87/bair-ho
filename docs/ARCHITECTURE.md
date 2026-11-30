@@ -63,6 +63,17 @@ docs/                This file and decision notes
 | Backend | Supabase (Auth, Postgres, Storage, Edge Functions) | |
 | Tests | Jest (`jest-expo`); RLS tests in M3 | |
 
+## Authentication (M1)
+
+- Phone OTP via Supabase Auth; numbers are normalised to E.164 (`+8801XXXXXXXXX`) in `packages/shared/src/phone.ts`.
+- Sessions are stored encrypted on the device (AES key in SecureStore, ciphertext in AsyncStorage).
+- Access rules in `src/app/_layout.tsx` (`Stack.Protected`):
+  - Guests can browse the tabs; account-only screens show a sign-in prompt.
+  - Sign-in screens exist only while signed out.
+  - A signed-in user without a name is sent to `complete-profile` first.
+- `profiles` row created by a trigger on `auth.users`; users can update only `full_name` and `avatar_url` (column grants + RLS).
+- Development uses a test number with placeholder Twilio settings (no SMS cost). Production will use a Send SMS Hook with a Bangladeshi SMS gateway.
+
 ## Design tokens
 
 - `primary.600` `#C93C16` is the solid brand colour for buttons/text with white (5.07:1, WCAG AA).

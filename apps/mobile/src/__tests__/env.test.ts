@@ -1,32 +1,37 @@
-import { parseEnv } from '@/config/env';
+import { parseEnv } from '@/config/env-schema';
+
+const valid = {
+  EXPO_PUBLIC_SUPABASE_URL: 'https://abcd.supabase.co',
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_abc123',
+};
 
 describe('parseEnv', () => {
-  it('defaults to development with no Supabase values', () => {
-    expect(parseEnv({})).toEqual({ EXPO_PUBLIC_APP_ENV: 'development' });
+  it('accepts valid values and defaults APP_ENV to development', () => {
+    expect(parseEnv(valid)).toEqual({ ...valid, EXPO_PUBLIC_APP_ENV: 'development' });
   });
 
-  it('treats empty strings as unset', () => {
-    expect(parseEnv({ EXPO_PUBLIC_SUPABASE_URL: '' })).toEqual({
-      EXPO_PUBLIC_APP_ENV: 'development',
-    });
+  it('requires the Supabase URL and key, treating empty strings as missing', () => {
+    expect(() => parseEnv({ EXPO_PUBLIC_SUPABASE_URL: '' })).toThrow(/EXPO_PUBLIC_SUPABASE_URL/);
+    expect(() => parseEnv({ EXPO_PUBLIC_SUPABASE_URL: valid.EXPO_PUBLIC_SUPABASE_URL })).toThrow(
+      /EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY/,
+    );
   });
 
-  it('accepts valid values', () => {
-    const env = parseEnv({
-      EXPO_PUBLIC_APP_ENV: 'staging',
-      EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: 'public-anon-key',
-    });
-    expect(env.EXPO_PUBLIC_APP_ENV).toBe('staging');
-  });
-
-  it('rejects an invalid URL with a readable message', () => {
-    expect(() => parseEnv({ EXPO_PUBLIC_SUPABASE_URL: 'not-a-url' })).toThrow(
+  it('rejects an invalid URL', () => {
+    expect(() => parseEnv({ ...valid, EXPO_PUBLIC_SUPABASE_URL: 'not-a-url' })).toThrow(
       /EXPO_PUBLIC_SUPABASE_URL/,
     );
   });
 
+  it('refuses a secret key in the app', () => {
+    expect(() =>
+      parseEnv({ ...valid, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_xyz' }),
+    ).toThrow(/SECRET key/);
+  });
+
   it('rejects an unknown app environment', () => {
-    expect(() => parseEnv({ EXPO_PUBLIC_APP_ENV: 'prod' })).toThrow(/EXPO_PUBLIC_APP_ENV/);
+    expect(() => parseEnv({ ...valid, EXPO_PUBLIC_APP_ENV: 'prod' })).toThrow(
+      /EXPO_PUBLIC_APP_ENV/,
+    );
   });
 });
