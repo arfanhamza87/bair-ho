@@ -1,8 +1,9 @@
 import { formatBDPhone } from '@bairho/shared';
+import { LogOut, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AppText, Button, Screen } from '@/components/ui';
+import { AppText, ConfirmationModal, Screen, SecondaryButton } from '@/components/ui';
 import { signOut } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
@@ -11,14 +12,16 @@ import { useMyProfile } from '@/features/profile/hooks';
 export default function ProfileScreen() {
   const { session } = useAuth();
   const { data: profile } = useMyProfile();
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!session) {
     return (
       <Screen>
-        <AppText variant="headline">Profile</AppText>
+        <AppText variant="heading">Profile</AppText>
         <SignInPrompt
-          icon="person-circle-outline"
+          icon={UserRound}
           title="Sign in to your account"
           message="Sign in with your mobile number to book bikes or list your own."
         />
@@ -32,45 +35,64 @@ export default function ProfileScreen() {
 
   async function handleSignOut() {
     setSigningOut(true);
+    setError(null);
     try {
       await signOut();
     } catch {
-      Alert.alert('Sign out failed', 'Please check your connection and try again.');
+      setError('Sign out failed. Check your connection and try again.');
       setSigningOut(false);
+      setConfirmVisible(false);
     }
   }
 
   return (
     <Screen>
-      <AppText variant="headline">Profile</AppText>
+      <AppText variant="heading">Profile</AppText>
 
-      <View className="mt-6 flex-row items-center rounded-lg bg-ink-0 p-5">
+      <View className="mt-6 flex-row items-center rounded-lg border border-line bg-surface-card p-5">
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          className="mr-4 h-16 w-16 items-center justify-center rounded-full bg-primary-600">
-          <AppText variant="headline" className="text-ink-0">
-            {initial}
-          </AppText>
+          className="mr-4 h-16 w-16 items-center justify-center rounded-full bg-accent-strong">
+          <AppText variant="heading">{initial}</AppText>
         </View>
         <View className="flex-1">
-          <AppText variant="title" numberOfLines={1}>
+          <AppText variant="section" numberOfLines={1}>
             {name}
           </AppText>
           {phone ? (
-            <AppText className="mt-1 text-ink-500">{formatBDPhone(phone)}</AppText>
+            <AppText tone="secondary" className="mt-1">
+              {formatBDPhone(phone)}
+            </AppText>
+          ) : null}
+          {profile?.email ? (
+            <AppText variant="bodySm" tone="secondary" className="mt-0.5" numberOfLines={1}>
+              {profile.email}
+            </AppText>
           ) : null}
         </View>
       </View>
 
       <View className="mt-auto pt-8">
-        <Button
-          variant="secondary"
-          label="Sign out"
-          onPress={handleSignOut}
-          loading={signingOut}
-        />
+        {error ? (
+          <AppText variant="bodySm" tone="danger" className="mb-3 text-center">
+            {error}
+          </AppText>
+        ) : null}
+        <SecondaryButton label="Sign out" leftIcon={LogOut} onPress={() => setConfirmVisible(true)} />
       </View>
+
+      <ConfirmationModal
+        visible={confirmVisible}
+        icon={LogOut}
+        title="Sign out?"
+        message="You will need your phone number and a new code to sign in again."
+        confirmLabel="Sign out"
+        destructive
+        loading={signingOut}
+        onConfirm={handleSignOut}
+        onCancel={() => setConfirmVisible(false)}
+      />
     </Screen>
   );
 }

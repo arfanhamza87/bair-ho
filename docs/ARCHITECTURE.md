@@ -36,13 +36,19 @@ Mobile app (Expo, renter + owner)      Admin dashboard (Next.js, staff)
 ```
 apps/mobile/         Expo app (SDK 58, Expo Router, NativeWind)
   src/app/           Routes only. Every file is a screen; _layout.tsx defines navigators
-  src/components/ui/ Reusable UI primitives (AppText, Button, Screen, EmptyState…)
+  src/components/ui/ Generic UI (AppText, buttons, CustomInput, SearchBar, PriceTag, Rating,
+                     StatusBadge, SectionHeader, LoadingSkeleton, EmptyState, ConfirmationModal)
+  src/components/bike/ Bike-specific UI (BikeCard, BikeImage, CategoryCard, BikeCardSkeleton)
+  src/components/navigation/ CustomHeader, BottomNavigation (custom tab bar)
   src/features/      One folder per business module (components/ hooks/ api.ts schemas.ts)
   src/theme/         Design tokens (tokens.js = single source of truth)
   src/config/        Validated environment config
   src/utils/         Pure helpers
   src/lib/           Clients (Supabase, query client), added in M1
-  src/dev/           Development-only sample data (never imported by production code)
+  src/constants/     App constants (brand, bike categories)
+  src/hooks/         Shared React hooks (fonts…)
+  src/types/         UI-level TypeScript types
+  src/mock-data/     Development-only sample data (never imported by production code)
 apps/admin/          Next.js admin dashboard (M6)
 packages/shared/     Code shared by app, admin and server: constants, formatting, Zod schemas, DB types
 supabase/            Migrations, Edge Functions, RLS tests, dev seed (M1+)
@@ -54,7 +60,9 @@ docs/                This file and decision notes
 | Concern | Choice | Notes |
 |---|---|---|
 | App framework | Expo SDK 58, React Native 0.88, TypeScript 6 (strict, `noUncheckedIndexedAccess`) | |
-| Navigation | Expo Router, JS `Tabs` + Ionicons | Same appearance on Android/iOS, fully themable |
+| Navigation | Expo Router Tabs with custom `BottomNavigation` | Same appearance on Android/iOS |
+| Icons | Lucide (`lucide-react-native` + `react-native-svg`) | One icon set app-wide |
+| Font | Plus Jakarta Sans (`@expo-google-fonts`) | One family per weight: `font-jakarta-*` |
 | Styling | NativeWind 4.2.7 + Tailwind CSS 3.4 | NativeWind v5 was still RC at M0 |
 | Design tokens | `apps/mobile/src/theme/tokens.js` | Feeds both Tailwind classes and `@/theme` |
 | Server state | TanStack Query (M1+) | |
@@ -74,13 +82,44 @@ docs/                This file and decision notes
 - `profiles` row created by a trigger on `auth.users`; users can update only `full_name` and `avatar_url` (column grants + RLS).
 - Development uses a test number with placeholder Twilio settings (no SMS cost). Production will use a Send SMS Hook with a Bangladeshi SMS gateway.
 
-## Design tokens
+### Auth screens (M2, phone OTP only, real Supabase; no passwords)
 
-- `primary.600` `#C93C16` is the solid brand colour for buttons/text with white (5.07:1, WCAG AA).
-- `primary.500` `#F05A28` is for accents and large display text only (3.39:1 on white).
-- `ink.*` is the neutral scale; `success/warning/danger/info.600` are AA-compliant text colours.
-- Minimum touch target: 48px.
-- Light theme only for now; dark mode is a later design-system task.
+- `welcome` → **Create account** (`register`) / **Log in** (`sign-in`) / **Browse as guest**.
+- **Log in** sends the code with `shouldCreateUser: false`. Unknown numbers get `otp_disabled` (no SMS) and are offered **Create account**.
+- **Register** collects name, phone and an optional email (stored in `profiles.email`, for receipts, not sign-in). After the code is verified, details are written only into empty fields (`applyRegistrationDetails`), so existing accounts are never overwritten.
+- `verify-otp` (six-box `OtpInput`) → `verified` (success screen) → app. `AuthProvider.flowActive` keeps the auth screens open after the session appears, until the user taps **Start exploring**.
+- **Keep me signed in**: device-local flag (`bairho.auth.remember.v1`). When off, the stored session is ended on the next app start.
+- Deliberately not built: passwords, forgot password and social-login placeholders (owner decision: phone OTP only).
+
+## Design system (M2)
+
+Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
+
+- Tokens live in `apps/mobile/src/theme/tokens.js`: surfaces (`surface`, `surface-secondary`, `surface-card`), `accent` red, `content` text colours, status colours, type scale, radii.
+- Contrast (WCAG AA): filled buttons use `accent-strong` #D32F2F (white text 4.98:1), because brand red #E53935 is 4.23:1. Small red text uses `accent-text` #FF5A55. `content-muted` is for placeholders and decoration only.
+- `AppText` takes `variant` / `weight` / `tone` props. Don't pass colour, size or weight classes via `className` (conflicting NativeWind classes don't reliably override).
+- Minimum touch target: 48px. Animations respect the system reduce-motion setting.
+- Development showcase: `/showcase`, reachable from Explore in development builds only.
+
+## Start-up and first-run flow (M2)
+
+1. Native splash: plain `#101114` (no image) until the brand font loads.
+2. `AnimatedSplash` (in-app): logo, tagline and a loading bar for at least 1.4s while session, profile and onboarding state load, then a fade into the app.
+3. First launch, signed out: `/onboarding` (3 slides with Skip / Previous / Next / Get Started) → `/welcome` → **Continue with phone** (`/sign-in`) or **Browse as guest** (tabs).
+4. "Onboarding completed" is a device-local AsyncStorage flag (`bairho.onboarding.completed.v1`); signed-in users never see onboarding. The showcase has a development **Reset onboarding** button.
+
+## Home, Explore and bike details (M4 frontend, sample data)
+
+- Tabs: **Home**, **Explore**, **Bookings**, **List Bike**, **Profile**. Stack screens: `bike/[id]`, `notifications`.
+- **Data layer:** `src/features/bikes/api.ts` is the ONLY reader of `src/mock-data/` (categories, models, areas, listings, shaped like the future tables). `BIKE_DATA_SOURCE = 'sample'` shows a "Sample listings" notice. Switching to Supabase means replacing those function bodies; screens use `useBikes` / `useBike` / `useCatalog` (TanStack Query).
+- **Search** (`features/bikes/search.ts`, pure): word-start matching on model, brand, category and location; filters for category, model and area; sorting by recommended, popular, newest and price. The Home sections are selectors over the same data.
+- Categories follow the owner's brief: Sports, Naked / Street, Adventure / Touring, with their model lists.
+- **Sample photos and specs** (`mock-data/catalog.ts`):
+  - Photos are freely licensed images from Wikimedia Commons (CC BY-SA 4.0). The bike page shows the credit the licence requires (author, licence, link to the source). Only real photos of the right model were used, with no identifiable people. 9 models have no suitable free photo and keep the placeholder.
+  - Specs were researched 2026-11-30 from manufacturer and Bangladesh listing sites, and each model cites its source. Figures are included only where sources roughly agree; anything else shows "—".
+  - Never use copyrighted press or dealer photos. Real listings will use owner-uploaded photos.
+- **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
+- **Request booking** and **Start listing** open an honest "coming soon" dialog until those milestones.
 
 ## Data model (planned, built in M3)
 

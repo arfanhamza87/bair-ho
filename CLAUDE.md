@@ -10,7 +10,7 @@ Mobile-specific Expo guidance: [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md). E
 - Run typecheck, lint and tests and fix errors before calling a milestone complete.
 - Never fake functionality. If credentials/API keys are needed, ask the owner to configure them.
 - Don't delete working functionality without explaining why.
-- Sample data lives only in `apps/mobile/src/dev/` (or `supabase/seed.sql`), never in production paths.
+- Sample data lives only in `apps/mobile/src/mock-data/` (or `supabase/seed.sql`), never in production paths.
 - Never put the Supabase service-role key or other secrets in the mobile app.
 - Commits are authored by the owner only: do NOT add `Co-Authored-By: Claude` (or any AI attribution) to commit messages or PR descriptions.
 
@@ -38,5 +38,8 @@ Add mobile dependencies with `npx expo install <pkg>` from `apps/mobile` (picks 
 ## Conventions
 
 - Routes only in `apps/mobile/src/app/`; business code in `src/features/<module>/`.
-- Use `AppText`/`Button`/`Screen` from `@/components/ui`; colours and sizes come from tokens (`src/theme/tokens.js`), never hard-coded hex values in screens.
+- Build screens from `@/components/ui`, `@/components/bike` and `@/components/navigation`. Colours, type and radii come from tokens (`src/theme/tokens.js`); never hard-code hex values in screens.
+- Text: `AppText` with `variant`/`weight`/`tone` props. Never put colour, size or weight classes in its `className`. Use `font-jakarta-*`, not `font-bold`.
+- Icons: Lucide only (`lucide-react-native`).
+- Tests: React Native Testing Library v14, where `render` and `fireEvent` are async (always `await` them). Reanimated is replaced in Jest by `apps/mobile/test/reanimated-mock.js`; add any newly used Reanimated APIs there.
 - Shared logic (formatting, constants, Zod schemas, DB types) goes in `packages/shared`.

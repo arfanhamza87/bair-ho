@@ -1,29 +1,41 @@
 import { bdPhoneSchema } from '@bairho/shared';
-import { router } from 'expo-router';
+import { isAuthError } from '@supabase/supabase-js';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Phone } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, Screen, TextField } from '@/components/ui';
+import { AppText, Checkbox, CustomInput, PrimaryButton, Screen, SecondaryButton } from '@/components/ui';
 import { sendOtp } from '@/features/auth/api';
+import { AuthSwitchLink } from '@/features/auth/components/AuthSwitchLink';
 import { getAuthErrorMessage } from '@/features/auth/errors';
 
-export default function SignInScreen() {
-  const [input, setInput] = useState('');
+/** Log in: existing accounts only (unknown numbers are offered "Create account"). */
+export default function LoginScreen() {
+  const params = useLocalSearchParams<{ phone?: string }>();
+  const [input, setInput] = useState(params.phone ?? '');
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [noAccount, setNoAccount] = useState(false);
   const [sending, setSending] = useState(false);
 
-  async function handleContinue() {
+  async function handleSendCode() {
     const parsed = bdPhoneSchema.safeParse(input);
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Enter a valid mobile number');
       return;
     }
     setError(null);
+    setNoAccount(false);
     setSending(true);
     try {
-      await sendOtp(parsed.data);
-      router.push({ pathname: '/verify-otp', params: { phone: parsed.data } });
+      await sendOtp(parsed.data, { createUser: false });
+      router.push({
+        pathname: '/verify-otp',
+        params: { phone: parsed.data, mode: 'login', remember: remember ? '1' : '0' },
+      });
     } catch (err) {
+      setNoAccount(isAuthError(err) && err.code === 'otp_disabled');
       setError(getAuthErrorMessage(err));
     } finally {
       setSending(false);
@@ -32,12 +44,12 @@ export default function SignInScreen() {
 
   return (
     <Screen edges={['bottom']}>
-      <AppText variant="headline">Enter your mobile number</AppText>
-      <AppText variant="bodyLg" className="mt-2 text-ink-500">
-        We will send you a 6-digit code by SMS to sign in or create your account.
+      <AppText variant="heading">Welcome back</AppText>
+      <AppText variant="bodyLg" tone="secondary" className="mt-2">
+        Log in with your mobile number. We will send you a 6-digit code by SMS.
       </AppText>
 
-      <TextField
+      <CustomInput
         className="mt-8"
         label="Mobile number"
         prefix="+880"
@@ -46,6 +58,7 @@ export default function SignInScreen() {
         onChangeText={(text) => {
           setInput(text);
           if (error) setError(null);
+          if (noAccount) setNoAccount(false);
         }}
         error={error}
         keyboardType="phone-pad"
@@ -54,14 +67,31 @@ export default function SignInScreen() {
         autoFocus
         maxLength={16}
         returnKeyType="done"
-        onSubmitEditing={handleContinue}
+        onSubmitEditing={handleSendCode}
+      />
+
+      {noAccount ? (
+        <SecondaryButton
+          label="Create an account"
+          className="mt-4"
+          onPress={() => router.replace({ pathname: '/register', params: { phone: input } })}
+        />
+      ) : null}
+
+      <Checkbox
+        className="mt-5"
+        checked={remember}
+        onChange={setRemember}
+        label="Keep me signed in on this device"
       />
 
       <View className="mt-auto pt-8">
-        <Button label="Send code" onPress={handleContinue} loading={sending} />
-        <AppText variant="caption" className="mt-4 text-center">
-          By continuing you agree to BairHo&apos;s Terms of Service and Privacy Policy.
-        </AppText>
+        <PrimaryButton label="Send code" leftIcon={Phone} onPress={handleSendCode} loading={sending} />
+        <AuthSwitchLink
+          prompt="New to BairHo?"
+          action="Create account"
+          onPress={() => router.replace('/register')}
+        />
       </View>
     </Screen>
   );

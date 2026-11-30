@@ -1,11 +1,10 @@
-import type Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import type { ComponentProps } from 'react';
+import type { LucideIcon } from 'lucide-react-native';
 
 import { EmptyState } from '@/components/ui';
 
 interface SignInPromptProps {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: LucideIcon;
   title: string;
   message: string;
 }

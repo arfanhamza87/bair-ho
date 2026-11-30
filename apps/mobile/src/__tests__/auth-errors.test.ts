@@ -8,6 +8,11 @@ describe('getAuthErrorMessage', () => {
     expect(getAuthErrorMessage(error)).toMatch(/wrong or has expired/);
   });
 
+  it('explains that a number has no account (log in with unknown number)', () => {
+    const error = new AuthApiError('Signups not allowed for otp', 422, 'otp_disabled');
+    expect(getAuthErrorMessage(error)).toMatch(/No BairHo account uses this number/);
+  });
+
   it('explains rate limiting', () => {
     expect(getAuthErrorMessage(new AuthApiError('x', 429, 'over_sms_send_rate_limit'))).toMatch(
       /Too many attempts/,

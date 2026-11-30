@@ -1,31 +1,35 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
+import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { colors } from '@/theme';
 
 import { AppText } from './AppText';
-import { Button } from './Button';
+import { PrimaryButton } from './Button';
 
 export interface EmptyStateProps {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: LucideIcon;
   title: string;
   message: string;
   actionLabel?: string;
   onAction?: () => void;
 }
 
-export function EmptyState({ icon, title, message, actionLabel, onAction }: EmptyStateProps) {
+/** Friendly placeholder for empty lists, errors and gated screens. */
+export function EmptyState({ icon: Icon, title, message, actionLabel, onAction }: EmptyStateProps) {
   return (
     <View className="flex-1 items-center justify-center px-6 py-12">
-      <View className="mb-5 h-20 w-20 items-center justify-center rounded-full bg-primary-50">
-        <Ionicons name={icon} size={36} color={colors.primary[600]} />
+      <View className="mb-6 h-20 w-20 items-center justify-center rounded-full border border-line bg-surface-card">
+        <Icon size={34} color={colors.accent.DEFAULT} strokeWidth={1.8} />
       </View>
-      <AppText variant="title" className="mb-2 text-center">
+      <AppText variant="section" className="mb-2 text-center">
         {title}
       </AppText>
-      <AppText className="mb-6 text-center text-ink-500">{message}</AppText>
-      {actionLabel && onAction ? <Button label={actionLabel} onPress={onAction} /> : null}
+      <AppText tone="secondary" className="mb-8 max-w-xs text-center">
+        {message}
+      </AppText>
+      {actionLabel && onAction ? (
+        <PrimaryButton label={actionLabel} onPress={onAction} className="self-stretch" />
+      ) : null}
     </View>
   );
 }

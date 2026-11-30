@@ -1,8 +1,9 @@
 import { fullNameSchema } from '@bairho/shared';
+import { UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, Screen, TextField } from '@/components/ui';
+import { AppText, Button, CustomInput, PrimaryButton, Screen } from '@/components/ui';
 import { signOut } from '@/features/auth/api';
 import { useUpdateMyProfile } from '@/features/profile/hooks';
 
@@ -27,20 +28,21 @@ export default function CompleteProfileScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <AppText variant="caption" className="font-semibold uppercase tracking-widest text-primary-600">
+      <AppText variant="overline" tone="accent">
         Welcome to BairHo
       </AppText>
-      <AppText variant="headline" className="mt-1">
+      <AppText variant="heading" className="mt-2">
         What&apos;s your name?
       </AppText>
-      <AppText variant="bodyLg" className="mt-2 text-ink-500">
+      <AppText variant="bodyLg" tone="secondary" className="mt-2">
         Use your name as it appears on your NID. Bike owners will see it on your bookings.
       </AppText>
 
-      <TextField
+      <CustomInput
         className="mt-8"
         label="Full name"
         placeholder="e.g. Rahim Uddin"
+        leftIcon={UserRound}
         value={name}
         onChangeText={(text) => {
           setName(text);
@@ -57,7 +59,7 @@ export default function CompleteProfileScreen() {
       />
 
       <View className="mt-auto pt-8">
-        <Button label="Continue" onPress={handleSave} loading={updateProfile.isPending} />
+        <PrimaryButton label="Continue" onPress={handleSave} loading={updateProfile.isPending} />
         <Button
           variant="ghost"
           label="Sign out"

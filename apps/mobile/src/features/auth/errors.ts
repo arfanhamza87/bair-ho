@@ -7,6 +7,8 @@ export function getAuthErrorMessage(error: unknown): string {
   }
   if (isAuthError(error)) {
     switch (error.code) {
+      case 'otp_disabled':
+        return 'No BairHo account uses this number yet. Create an account to continue.';
       case 'otp_expired':
         return 'That code is wrong or has expired. Check the SMS or request a new code.';
       case 'over_sms_send_rate_limit':

@@ -1,10 +1,16 @@
-const { colors, radii, typography } = require('./src/theme/tokens');
+const { colors, fonts, radii, typography } = require('./src/theme/tokens');
 
 const fontSize = Object.fromEntries(
   Object.entries(typography).map(([name, [size, lineHeight]]) => [
     name,
     [`${size}px`, { lineHeight: `${lineHeight}px` }],
   ]),
+);
+
+// Custom fonts need one family per weight (Android cannot synthesise weights),
+// so use `font-jakarta-bold` etc. instead of `font-bold`.
+const fontFamily = Object.fromEntries(
+  Object.entries(fonts).map(([weight, family]) => [`jakarta-${weight}`, [family]]),
 );
 
 /** @type {import('tailwindcss').Config} */
@@ -15,6 +21,7 @@ module.exports = {
     extend: {
       colors,
       fontSize,
+      fontFamily,
       borderRadius: Object.fromEntries(
         Object.entries(radii).map(([name, value]) => [name, `${value}px`]),
       ),
