@@ -1,5 +1,5 @@
 import { formatBDT, type Quote, type RentalPeriod } from '@bairho/shared';
-import { CalendarDays, ShieldCheck } from 'lucide-react-native';
+import { CalendarDays, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -13,6 +13,23 @@ import { formatDateTime, formatDuration } from '@/utils/dates';
 
 export const PERIOD_LABEL: Record<RentalPeriod, string> = { hour: 'Hourly', day: 'Daily', month: 'Monthly' };
 const PERIOD_UNIT: Record<RentalPeriod, string> = { hour: 'hour', day: 'day', month: 'month' };
+
+/** Icon + label + value row used in booking summaries. */
+export function SummaryRow({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+  return (
+    <View accessible accessibilityLabel={`${label}: ${value}`} className="flex-row items-start py-3">
+      <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
+        <Icon size={17} color={colors.content.secondary} />
+      </View>
+      <View className="ml-3 flex-1">
+        <AppText variant="caption">{label}</AppText>
+        <AppText variant="bodySm" weight="semibold" className="mt-0.5">
+          {value}
+        </AppText>
+      </View>
+    </View>
+  );
+}
 
 export function FormSection({ title, error, children }: { title: string; error?: string; children: ReactNode }) {
   return (

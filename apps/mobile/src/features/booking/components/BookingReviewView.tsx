@@ -1,5 +1,5 @@
 import type { Quote } from '@bairho/shared';
-import { ArrowRight, CalendarCheck, Clock, HardHat, MapPin, Pencil, ShieldCheck, Truck, type LucideIcon } from 'lucide-react-native';
+import { ArrowRight, CalendarCheck, Clock, HardHat, MapPin, Pencil, ShieldCheck, Truck } from 'lucide-react-native';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,23 +10,7 @@ import type { Bike, RentalSettings } from '@/types/bike';
 import { formatDateTime, formatDuration } from '@/utils/dates';
 
 import type { BookingDraft } from '../BookingDraftProvider';
-import { BikeMiniCard, PERIOD_LABEL, PriceSummary } from './BookingParts';
-
-function SummaryRow({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
-  return (
-    <View accessible accessibilityLabel={`${label}: ${value}`} className="flex-row items-start py-3">
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
-        <Icon size={17} color={colors.content.secondary} />
-      </View>
-      <View className="ml-3 flex-1">
-        <AppText variant="caption">{label}</AppText>
-        <AppText variant="bodySm" weight="semibold" className="mt-0.5">
-          {value}
-        </AppText>
-      </View>
-    </View>
-  );
-}
+import { BikeMiniCard, PERIOD_LABEL, PriceSummary, SummaryRow } from './BookingParts';
 
 export interface BookingReviewViewProps {
   bike: Bike;

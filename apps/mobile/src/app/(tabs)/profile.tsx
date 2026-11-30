@@ -1,17 +1,39 @@
 import { formatBDPhone } from '@bairho/shared';
 import { router } from 'expo-router';
-import { ChevronRight, LogOut, ShieldCheck, UserRound } from 'lucide-react-native';
+import {
+  Bell,
+  CalendarDays,
+  Heart,
+  LifeBuoy,
+  LogOut,
+  MessageSquareText,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { AppText, ConfirmationModal, Screen, SecondaryButton, StatusBadge, type BadgeStatus } from '@/components/ui';
+import {
+  AppText,
+  Avatar,
+  ConfirmationModal,
+  MenuGroup,
+  MenuRow,
+  Screen,
+  StatusBadge,
+  type BadgeStatus,
+} from '@/components/ui';
+import { usePreferences } from '@/features/account/PreferencesProvider';
 import { signOut } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
+import { useMyBookings } from '@/features/my-bookings/BookingsProvider';
+import { bookingsForTab, canReview } from '@/features/my-bookings/model';
 import { useMyProfile } from '@/features/profile/hooks';
 import { displayStatus, type DisplayStatus } from '@/features/verification/model';
 import { useVerification } from '@/features/verification/VerificationProvider';
-import { colors } from '@/theme';
+import { useWishlist } from '@/features/wishlist/WishlistProvider';
 
 const VERIFICATION_BADGE: Record<DisplayStatus, { status: BadgeStatus; label: string }> = {
   not_started: { status: 'cancelled', label: 'Not verified' },
@@ -21,14 +43,25 @@ const VERIFICATION_BADGE: Record<DisplayStatus, { status: BadgeStatus; label: st
   rejected: { status: 'rejected', label: 'Rejected' },
 };
 
+function Count({ value }: { value: number }) {
+  if (value <= 0) return null;
+  return (
+    <AppText variant="bodySm" weight="semibold" tone="secondary">
+      {value}
+    </AppText>
+  );
+}
+
 export default function ProfileScreen() {
   const { session } = useAuth();
   const { data: profile } = useMyProfile();
+  const { preferences } = usePreferences();
+  const verification = useVerification();
+  const wishlist = useWishlist();
+  const { bookings, reviews } = useMyBookings();
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const verification = useVerification();
-  const badge = VERIFICATION_BADGE[displayStatus(verification.state)];
 
   if (!session) {
     return (
@@ -43,9 +76,12 @@ export default function ProfileScreen() {
     );
   }
 
+  const badge = VERIFICATION_BADGE[displayStatus(verification.state)];
   const name = profile?.full_name ?? '';
   const phone = profile?.phone ?? session.user.phone ?? '';
-  const initial = name.trim().charAt(0).toUpperCase() || '?';
+  const now = new Date();
+  const upcoming = bookingsForTab(bookings, 'upcoming', now).length + bookingsForTab(bookings, 'active', now).length;
+  const toReview = bookings.filter((booking) => canReview(booking, reviews, now)).length;
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -53,7 +89,7 @@ export default function ProfileScreen() {
     try {
       await signOut();
     } catch {
-      setError('Sign out failed. Check your connection and try again.');
+      setError('Log out failed. Check your connection and try again.');
       setSigningOut(false);
       setConfirmVisible(false);
     }
@@ -63,61 +99,83 @@ export default function ProfileScreen() {
     <Screen>
       <AppText variant="heading">Profile</AppText>
 
-      <View className="mt-6 flex-row items-center rounded-lg border border-line bg-surface-card p-5">
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          className="mr-4 h-16 w-16 items-center justify-center rounded-full bg-accent-strong">
-          <AppText variant="heading">{initial}</AppText>
-        </View>
-        <View className="flex-1">
+      <Pressable
+        onPress={() => router.push('/personal-info')}
+        accessibilityRole="button"
+        accessibilityLabel={`${name}, ${badge.label}. Edit profile`}
+        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+        className="mt-5 flex-row items-center rounded-lg border border-line bg-surface-card p-4">
+        <Avatar name={name} uri={preferences.photoUri ?? undefined} size={64} />
+        <View className="ml-4 flex-1">
           <AppText variant="section" numberOfLines={1}>
             {name}
           </AppText>
           {phone ? (
-            <AppText tone="secondary" className="mt-1">
+            <AppText variant="bodySm" tone="secondary" className="mt-0.5">
               {formatBDPhone(phone)}
             </AppText>
           ) : null}
           {profile?.email ? (
-            <AppText variant="bodySm" tone="secondary" className="mt-0.5" numberOfLines={1}>
+            <AppText variant="caption" className="mt-0.5" numberOfLines={1}>
               {profile.email}
             </AppText>
           ) : null}
+          <View className="mt-2 flex-row items-center">
+            <StatusBadge status={badge.status} label={badge.label} />
+            <AppText variant="caption" tone="accent" weight="semibold" className="ml-auto">
+              Edit profile
+            </AppText>
+          </View>
         </View>
-      </View>
-
-      <Pressable
-        onPress={() => router.push('/verification')}
-        accessibilityRole="button"
-        accessibilityLabel={`Identity verification: ${badge.label}`}
-        className="mt-4 flex-row items-center rounded-lg border border-line bg-surface-card p-4">
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-surface-elevated">
-          <ShieldCheck size={20} color={colors.content.secondary} />
-        </View>
-        <View className="ml-3 flex-1">
-          <AppText variant="cardTitle">Identity verification</AppText>
-          <AppText variant="caption">NID, driving licence and selfie</AppText>
-        </View>
-        <StatusBadge status={badge.status} label={badge.label} className="mr-2" />
-        <ChevronRight size={18} color={colors.content.muted} />
       </Pressable>
 
-      <View className="mt-auto pt-8">
-        {error ? (
-          <AppText variant="bodySm" tone="danger" className="mb-3 text-center">
-            {error}
-          </AppText>
-        ) : null}
-        <SecondaryButton label="Sign out" leftIcon={LogOut} onPress={() => setConfirmVisible(true)} />
-      </View>
+      <MenuGroup title="Activity" className="mt-6">
+        <MenuRow icon={CalendarDays} label="My bookings" trailing={<Count value={upcoming} />} onPress={() => router.navigate('/bookings')} />
+        <MenuRow icon={Heart} label="Wishlist" trailing={<Count value={wishlist.ids.length} />} onPress={() => router.push('/wishlist')} />
+        <MenuRow
+          icon={MessageSquareText}
+          label="My reviews"
+          description={toReview > 0 ? `${toReview} waiting for your review` : undefined}
+          onPress={() => router.push('/reviews')}
+        />
+        <MenuRow icon={Bell} label="Notifications" onPress={() => router.push('/notifications')} />
+      </MenuGroup>
+
+      <MenuGroup title="Account" className="mt-6">
+        <MenuRow
+          icon={UserRound}
+          label="Personal information"
+          description="Name, email and photo"
+          onPress={() => router.push('/personal-info')}
+        />
+        <MenuRow
+          icon={ShieldCheck}
+          label="Document verification"
+          description="NID, driving licence and selfie"
+          accessibilityLabel={`Document verification: ${badge.label}`}
+          trailing={<StatusBadge status={badge.status} label={badge.label} />}
+          onPress={() => router.push('/verification')}
+        />
+      </MenuGroup>
+
+      <MenuGroup title="App" className="mt-6">
+        <MenuRow icon={Settings} label="Settings" onPress={() => router.push('/settings')} />
+        <MenuRow icon={LifeBuoy} label="Help and support" onPress={() => router.push('/help')} />
+        <MenuRow icon={LogOut} label="Log out" destructive hideChevron onPress={() => setConfirmVisible(true)} />
+      </MenuGroup>
+
+      {error ? (
+        <AppText variant="bodySm" tone="danger" className="mt-3 text-center">
+          {error}
+        </AppText>
+      ) : null}
 
       <ConfirmationModal
         visible={confirmVisible}
         icon={LogOut}
-        title="Sign out?"
+        title="Log out?"
         message="You will need your phone number and a new code to sign in again."
-        confirmLabel="Sign out"
+        confirmLabel="Log out"
         destructive
         loading={signingOut}
         onConfirm={handleSignOut}

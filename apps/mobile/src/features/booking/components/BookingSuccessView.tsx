@@ -14,10 +14,10 @@ export interface BookingSuccessViewProps {
   bike: Bike;
   booking: ConfirmedBooking;
   onDone: () => void;
-  onViewBike: () => void;
+  onViewBooking: () => void;
 }
 
-export function BookingSuccessView({ bike, booking, onDone, onViewBike }: BookingSuccessViewProps) {
+export function BookingSuccessView({ bike, booking, onDone, onViewBooking }: BookingSuccessViewProps) {
   const { draft, quote, reference, agreementAcceptedAt } = booking;
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface px-5">
@@ -91,14 +91,14 @@ export function BookingSuccessView({ bike, booking, onDone, onViewBike }: Bookin
         </View>
 
         <AppText variant="caption" tone="muted" className="mt-4 text-center">
-          This is a preview: the booking is not saved or sent yet. Saving, payment and owner
+          Preview: the booking is saved on this phone only (see My bookings). Payment and owner
           confirmation come in a later update.
         </AppText>
       </View>
 
       <View className="pb-4">
-        <PrimaryButton label="Done" onPress={onDone} />
-        <Button variant="ghost" label="View bike" onPress={onViewBike} className="mt-1" />
+        <PrimaryButton label="View booking" onPress={onViewBooking} />
+        <Button variant="ghost" label="Back to home" onPress={onDone} className="mt-1" />
       </View>
     </SafeAreaView>
   );

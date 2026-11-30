@@ -12,6 +12,7 @@ export * from './EmptyState';
 export * from './FilterChip';
 export * from './IconButton';
 export * from './LoadingSkeleton';
+export * from './MenuList';
 export * from './OtpInput';
 export * from './PriceTag';
 export * from './Rating';

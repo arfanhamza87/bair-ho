@@ -157,6 +157,18 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
     - Status runs draft → pending → verified / rejected (`model.ts` reducer), saved on the device only.
     - Photos are **never uploaded** and the screens say so. Review results are simulated by development-only buttons.
     - The real flow (private Supabase storage + admin review) is still to come.
+- **Renter dashboard and profile** (M9, frontend preview):
+  - **My bookings** (Bookings tab, `features/my-bookings/*`): Upcoming / Active / Completed / Cancelled tabs. Status follows the dates (`model.ts`: before pickup → upcoming, during → active, after → completed; cancelled wins).
+  - `BookingsProvider` saves bookings made in the app, cancellations and reviews on the device, **per account** (`bairho.bookings.v1.<userId>`, `guest` when signed out). Sample bookings (`mock-data/bookings.ts`, dates relative to now, read only via `my-bookings/api.ts`) are merged in and labelled "Sample".
+  - Accepting the safety agreement now saves the booking; the success screen opens it.
+  - **Booking details** (`/my-bookings/[id]`): reference, dates, handover, helmets, agreement time, full price breakdown, rental terms, **cancel** (upcoming only; refund policy still open) and **write a review** (completed, once).
+  - **Profile tab**: header (photo, name, phone, email, verification badge) and grouped menu.
+  - **Other screens:** `/wishlist`, `/reviews` and `/reviews/write`, `/notifications`, `/personal-info`, `/settings`, `/help`.
+    - Notifications are derived from bookings and verification (`features/notifications/derive.ts`), not invented.
+    - Personal information saves name and email to the **real** Supabase profile; the photo is local only (`PreferencesProvider`, `bairho.preferences.v1.<userId>`).
+    - Settings: notification preferences (local), "Keep me signed in", language, version.
+    - Help: FAQs state decided rules only; no support contact yet.
+  - New design-system parts: `MenuGroup`, `MenuRow`, `SwitchRow` (`components/ui/MenuList.tsx`).
 - Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
 - **Request booking** and **Start listing** open an honest "coming soon" dialog until those milestones.

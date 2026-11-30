@@ -29,7 +29,10 @@ export default function BookingSuccessScreen() {
       bike={bikeQuery.data}
       booking={confirmed}
       onDone={() => router.dismissTo('/')}
-      onViewBike={() => router.dismissTo({ pathname: '/bike/[id]', params: { id: confirmed.draft.bikeId } })}
+      onViewBooking={() => {
+        router.dismissTo('/');
+        router.push({ pathname: '/my-bookings/[id]', params: { id: confirmed.reference } });
+      }}
     />
   );
 }

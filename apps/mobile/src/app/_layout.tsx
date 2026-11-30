@@ -11,8 +11,10 @@ import { View } from 'react-native';
 import { AnimatedSplash } from '@/components/splash/AnimatedSplash';
 import { EmptyState, Screen } from '@/components/ui';
 import { isDev } from '@/config/env';
+import { PreferencesProvider } from '@/features/account/PreferencesProvider';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { LocationProvider } from '@/features/location/LocationProvider';
+import { BookingsProvider } from '@/features/my-bookings/BookingsProvider';
 import { OnboardingProvider, useOnboarding } from '@/features/onboarding/OnboardingProvider';
 import { VerificationProvider } from '@/features/verification/VerificationProvider';
 import { WishlistProvider } from '@/features/wishlist/WishlistProvider';
@@ -36,8 +38,12 @@ export default function RootLayout() {
           <LocationProvider>
             <WishlistProvider>
               <VerificationProvider>
-                <StatusBar style="light" />
-                <RootNavigator />
+                <BookingsProvider>
+                  <PreferencesProvider>
+                    <StatusBar style="light" />
+                    <RootNavigator />
+                  </PreferencesProvider>
+                </BookingsProvider>
               </VerificationProvider>
             </WishlistProvider>
           </LocationProvider>
@@ -119,6 +125,13 @@ function RootNavigator() {
             <Stack.Screen name="verification" />
             <Stack.Screen name="verification/[step]" />
             <Stack.Screen name="verification/preview" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+            <Stack.Screen name="my-bookings/[id]" />
+            <Stack.Screen name="wishlist" />
+            <Stack.Screen name="reviews" />
+            <Stack.Screen name="reviews/write" />
+            <Stack.Screen name="personal-info" />
+            <Stack.Screen name="settings" />
+            <Stack.Screen name="help" />
           </Stack.Protected>
           <Stack.Protected guard={showOnboarding}>
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

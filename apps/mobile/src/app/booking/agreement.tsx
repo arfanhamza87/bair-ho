@@ -8,12 +8,15 @@ import { useBookingDraft } from '@/features/booking/BookingDraftProvider';
 import { SafetyAgreementView } from '@/features/booking/components/SafetyAgreementView';
 import { quoteForDraft, validateDraft } from '@/features/booking/quote';
 import { useHelmets } from '@/features/helmets/api';
+import { useMyBookings } from '@/features/my-bookings/BookingsProvider';
+import { toStoredBooking } from '@/features/my-bookings/model';
 
 export default function SafetyAgreementScreen() {
   const { draft, confirm } = useBookingDraft();
   const bikeQuery = useBike(draft?.bikeId);
   const settings = useRentalSettings();
   const helmets = useHelmets();
+  const myBookings = useMyBookings();
 
   const bike = bikeQuery.data;
   const quote =
@@ -39,7 +42,10 @@ export default function SafetyAgreementScreen() {
       onBack={() => router.back()}
       onAccept={() => {
         const now = new Date();
-        confirm({ reference: generateBookingReference(now), createdAt: now, draft, quote, agreementAcceptedAt: now });
+        const booking = { reference: generateBookingReference(now), createdAt: now, draft, quote, agreementAcceptedAt: now };
+        confirm(booking);
+        // Saved on this phone so it shows under My bookings (no server or payment yet).
+        myBookings.addBooking(toStoredBooking(booking));
         router.replace('/booking/success');
       }}
     />

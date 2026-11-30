@@ -251,6 +251,7 @@ describe('review, safety agreement and success', () => {
 
   it('success shows the reference, the agreement confirmation and totals', async () => {
     const onDone = jest.fn();
+    const onViewBooking = jest.fn();
     await render(
       <SafeAreaProvider initialMetrics={metrics}>
         <BookingSuccessView
@@ -263,14 +264,16 @@ describe('review, safety agreement and success', () => {
             agreementAcceptedAt: new Date(2026, 11, 1, 9, 5),
           }}
           onDone={onDone}
-          onViewBike={() => undefined}
+          onViewBooking={onViewBooking}
         />
       </SafeAreaProvider>,
     );
     expect(screen.getByText('BH-261201-7KQ4')).toBeTruthy();
     expect(screen.getByLabelText('Safety agreement accepted on Tue, 1 Dec · 9:05 AM')).toBeTruthy();
     expect(screen.getByText('Includes a refundable deposit of ৳1,200')).toBeTruthy();
-    await fireEvent.press(button('Done'));
+    await fireEvent.press(button('View booking'));
+    expect(onViewBooking).toHaveBeenCalled();
+    await fireEvent.press(button('Back to home'));
     expect(onDone).toHaveBeenCalled();
   });
 });

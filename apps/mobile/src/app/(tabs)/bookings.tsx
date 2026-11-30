@@ -1,19 +1,33 @@
+import { router } from 'expo-router';
 import { CalendarDays } from 'lucide-react-native';
+import { useState } from 'react';
 
-import { AppText, EmptyState, Screen } from '@/components/ui';
+import { AppText, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
+import { useBikes } from '@/features/bikes/hooks';
+import { useMyBookings } from '@/features/my-bookings/BookingsProvider';
+import { MyBookingsView } from '@/features/my-bookings/components/MyBookingsView';
+import type { BookingTab } from '@/features/my-bookings/model';
 
 export default function BookingsScreen() {
   const { session } = useAuth();
+  const { bookings } = useMyBookings();
+  const bikes = useBikes();
+  const [tab, setTab] = useState<BookingTab>('upcoming');
+
   return (
     <Screen>
-      <AppText variant="heading">Bookings</AppText>
+      <AppText variant="heading">My bookings</AppText>
       {session ? (
-        <EmptyState
-          icon={CalendarDays}
-          title="No bookings yet"
-          message="Your upcoming and past rentals will show up here."
+        <MyBookingsView
+          bookings={bookings}
+          bikes={bikes.data ?? []}
+          now={new Date()}
+          tab={tab}
+          onChangeTab={setTab}
+          onOpenBooking={(id) => router.push({ pathname: '/my-bookings/[id]', params: { id } })}
+          onExplore={() => router.navigate('/explore')}
         />
       ) : (
         <SignInPrompt
