@@ -15,6 +15,10 @@ import { MOCK_OWNERS } from '@/mock-data/owners';
 import { MOCK_REVIEWS } from '@/mock-data/reviews';
 import type { Bike } from '@/types/bike';
 
+jest.mock('@/features/booking/navigation', () => ({ BOOKING_AVAILABLE: true, startBooking: jest.fn(() => true) }));
+// eslint-disable-next-line import/first
+import { startBooking } from '@/features/booking/navigation';
+
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
@@ -127,6 +131,7 @@ describe('BikeDetailView', () => {
     expect(screen.getByText('৳1,600')).toBeTruthy();
     expect(screen.getByText('Helmets (2 included)')).toBeTruthy();
     expect(screen.getByText('৳50/day')).toBeTruthy();
+    expect(screen.getByLabelText(/^Booking fee: ৳500/)).toBeTruthy();
   });
 
   it('hides mileage when the owner did not provide it', async () => {
@@ -189,11 +194,12 @@ describe('BikeDetailView', () => {
     shareSpy.mockRestore();
   });
 
-  it('Book Now explains booking is coming until Milestone 7 exists', async () => {
+  it('Book Now opens the booking flow for this bike', async () => {
     const bike = (await fetchBike('bk-006'))!;
     await renderDetail(bike);
     await fireEvent.press(screen.getByRole('button', { name: 'Book Now' }));
-    expect(screen.getByText('Booking opens soon')).toBeTruthy();
+    expect(startBooking).toHaveBeenCalledWith('bk-006');
+    expect(screen.queryByText('Booking opens soon')).toBeNull();
   });
 
   it('Book Now is disabled for bikes that are not available', async () => {

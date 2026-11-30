@@ -6,6 +6,7 @@ import {
   MapPin,
   MessageCircle,
   Navigation,
+  Receipt,
   Star,
   Truck,
   Wallet,
@@ -81,6 +82,14 @@ export function PricingCard({ bike, settings }: { bike: Bike; settings: RentalSe
             label={`Helmets (${settings.helmetsPerBooking} included)`}
             hint="Rider and passenger, charged per helmet per day"
             value={`${formatBDT(settings.helmetFeePerDay)}/day`}
+          />
+        ) : null}
+        {settings && settings.serviceFee > 0 ? (
+          <PriceRow
+            icon={Receipt}
+            label="Booking fee"
+            hint="BairHo service fee, once per booking"
+            value={formatBDT(settings.serviceFee)}
           />
         ) : null}
       </View>

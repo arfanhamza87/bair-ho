@@ -112,6 +112,7 @@ function RootNavigator() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="bike/[id]" />
             <Stack.Screen name="notifications" />
+            <Stack.Screen name="booking" />
           </Stack.Protected>
           <Stack.Protected guard={showOnboarding}>
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

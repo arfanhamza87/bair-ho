@@ -15,9 +15,12 @@ Motorcycle rental marketplace for Bangladesh. Renters book verified bikes from i
 | Listers | Individuals and rental shops (business owners) can both list. |
 | Security deposit | **Refundable, 50% of the rental total** (hours/days/months × rate), paid on top of the rental and returned after the return inspection. |
 | Commission | **30% of the rental total, taken from the owner** (owner receives 70%). Renters see listed prices unchanged. |
+| Renter service fee | **Flat ৳500 per booking**, non-refundable, in addition to the owner's 30% commission. Not part of the deposit calculation. |
+| Delivery fee | **৳150** flat for doorstep delivery by BairHo staff (pickup is free). |
+| Handover hours | **7:00 AM – 10:00 PM** for pickup and return. |
 | Money rules in code | `packages/shared/src/pricing.ts` (`securityDeposit`, `platformCommission`, `ownerPayout`). Rates are defaults that become admin-configurable. |
 
-Still open: helmet fee amount (sample ৳50 per helmet per day), whether doorstep delivery has its own fee, late-return, fuel and damage policies.
+Still open: helmet fee amount (sample ৳50 per helmet per day), late-return, fuel and damage policies.
 
 ## System overview
 
@@ -133,6 +136,19 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
   - Approximate-location map placeholder (real map in the Maps milestone; exact address only after booking)
   - Draft rental conditions, safety requirements, reviews
   - Actions: wishlist (device-local, `WishlistProvider`), share (system sheet), contact owner (privacy notice: numbers shared after booking), Book Now via `features/booking/navigation.ts` (flip `BOOKING_AVAILABLE` when M7 lands)
+- **Booking flow** (M7, frontend preview, `app/booking/*` + `features/booking/*`):
+  - **Form:** duration (hour/day/month), pickup and return via a custom `CalendarPicker` + `TimeSlotPicker` (07:00–22:00, 30-minute slots), handover (pickup free / doorstep delivery by BairHo staff + address), helmet sizes for rider and passenger (both required), live price.
+  - Then **Review** (Edit / Confirm) and **Success** with a local reference `BH-YYMMDD-XXXX`.
+  - The draft lives in memory (`BookingDraftProvider`). Nothing is saved, paid or sent.
+  - **Rules** in `packages/shared/src/booking.ts`: `calculateQuote` (rental + helmets per day + delivery + service fee are non-refundable; deposit 50% of the rental charge is refundable) and `validateBooking`:
+    - pickup ≥ 1 h from now and ≤ 60 days ahead
+    - return after pickup
+    - operating hours
+    - hourly ≤ 23 h, daily ≤ 29 days, monthly 30 days to 6 months
+    - both helmet sizes
+    - delivery address
+    - `generateBookingReference`
+  - Renter service fee ৳500 flat per booking, delivery ৳150 and handover hours 7 AM–10 PM are owner decisions. Only the helmet fee (৳50/day) is still a sample.
 - Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
 - **Request booking** and **Start listing** open an honest "coming soon" dialog until those milestones.

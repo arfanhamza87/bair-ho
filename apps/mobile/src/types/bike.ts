@@ -92,6 +92,10 @@ export interface RentalSettings {
   depositRate: number;
   /** BairHo commission as a share of the rental total (0.3 = 30%). */
   commissionRate: number;
+  /** Flat doorstep delivery charge in taka. */
+  deliveryFee: number;
+  /** Flat renter service fee per booking, in taka (non-refundable). */
+  serviceFee: number;
 }
 
 export interface ServiceArea {
