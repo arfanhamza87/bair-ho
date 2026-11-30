@@ -7,7 +7,16 @@
  */
 import { MOCK_LISTINGS, type MockListing } from '@/mock-data/bikes';
 import { MOCK_AREAS, MOCK_CATEGORIES, MOCK_MODELS } from '@/mock-data/catalog';
-import type { Bike, BikeCategory, BikeModel, ServiceArea } from '@/types/bike';
+import { MOCK_OWNERS, MOCK_RENTAL_SETTINGS } from '@/mock-data/owners';
+import { MOCK_REVIEWS } from '@/mock-data/reviews';
+import type {
+  Bike,
+  BikeCategory,
+  BikeModel,
+  BikeReview,
+  RentalSettings,
+  ServiceArea,
+} from '@/types/bike';
 
 export const BIKE_DATA_SOURCE: 'sample' | 'database' = 'sample';
 
@@ -20,12 +29,13 @@ export interface Catalog {
 function toBike(listing: MockListing): Bike {
   const model = MOCK_MODELS.find((item) => item.id === listing.modelId);
   const area = MOCK_AREAS.find((item) => item.id === listing.areaId);
-  if (!model || !area) {
-    throw new Error(`Sample listing ${listing.id} references an unknown model or area.`);
+  const owner = MOCK_OWNERS.find((item) => item.id === listing.ownerId);
+  if (!model || !area || !owner) {
+    throw new Error(`Sample listing ${listing.id} references an unknown model, area or owner.`);
   }
-  const { modelId: _modelId, areaId: _areaId, ...rest } = listing;
-  // Sample listings use their model's reference photo (real listings will have owner photos).
-  return { ...rest, model, area, imageUrl: model.photo?.url };
+  const { modelId: _modelId, areaId: _areaId, ownerId: _ownerId, ...rest } = listing;
+  // Sample listings use their model's reference photos (real listings will have owner photos).
+  return { ...rest, model, area, owner, imageUrl: model.photos[0]?.url };
 }
 
 export async function fetchCatalog(): Promise<Catalog> {
@@ -43,4 +53,15 @@ export async function fetchBikes(): Promise<Bike[]> {
 export async function fetchBike(id: string): Promise<Bike | null> {
   const listing = MOCK_LISTINGS.find((item) => item.id === id);
   return listing ? toBike(listing) : null;
+}
+
+/** Newest first. */
+export async function fetchBikeReviews(bikeId: string): Promise<BikeReview[]> {
+  return MOCK_REVIEWS.filter((review) => review.bikeId === bikeId).sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
+}
+
+export async function fetchRentalSettings(): Promise<RentalSettings> {
+  return { ...MOCK_RENTAL_SETTINGS };
 }

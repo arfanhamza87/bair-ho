@@ -39,14 +39,14 @@ describe('sample catalogue', () => {
   });
 
   it('every photo is freely licensed and fully credited', () => {
-    const withPhotos = MOCK_MODELS.filter((model) => model.photo);
+    const withPhotos = MOCK_MODELS.filter((model) => model.photos.length > 0);
     expect(withPhotos.length).toBeGreaterThanOrEqual(8);
-    for (const { photo } of withPhotos) {
-      expect(photo!.url).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
-      expect(photo!.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
-      expect(photo!.license).toMatch(/^CC (BY|BY-SA|0)/);
-      expect(photo!.licenseUrl).toMatch(/^https:\/\/creativecommons\.org\//);
-      expect(photo!.author.trim().length).toBeGreaterThan(0);
+    for (const photo of withPhotos.flatMap((model) => model.photos)) {
+      expect(photo.url).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
+      expect(photo.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      expect(photo.license).toMatch(/^CC (BY|BY-SA|0)/);
+      expect(photo.licenseUrl).toMatch(/^https:\/\/creativecommons\.org\//);
+      expect(photo.author.trim().length).toBeGreaterThan(0);
     }
   });
 
@@ -70,7 +70,7 @@ describe('sample catalogue', () => {
   it('listings show their model photo when one exists', async () => {
     const bikes = await fetchBikes();
     const r15 = bikes.find((bike) => bike.model.id === 'yamaha-r15-v4')!;
-    expect(r15.imageUrl).toBe(r15.model.photo?.url);
+    expect(r15.imageUrl).toBe(r15.model.photos[0]?.url);
     const n160 = bikes.find((bike) => bike.model.id === 'bajaj-pulsar-n160')!;
     expect(n160.imageUrl).toBeUndefined();
   });

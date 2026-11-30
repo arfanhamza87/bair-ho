@@ -14,6 +14,7 @@ import { isDev } from '@/config/env';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { LocationProvider } from '@/features/location/LocationProvider';
 import { OnboardingProvider, useOnboarding } from '@/features/onboarding/OnboardingProvider';
+import { WishlistProvider } from '@/features/wishlist/WishlistProvider';
 import { useMyProfile } from '@/features/profile/hooks';
 import { isProfileComplete } from '@/features/profile/utils';
 import { useAppFonts } from '@/hooks/useAppFonts';
@@ -32,8 +33,10 @@ export default function RootLayout() {
       <AuthProvider>
         <OnboardingProvider>
           <LocationProvider>
-            <StatusBar style="light" />
-            <RootNavigator />
+            <WishlistProvider>
+              <StatusBar style="light" />
+              <RootNavigator />
+            </WishlistProvider>
           </LocationProvider>
         </OnboardingProvider>
       </AuthProvider>

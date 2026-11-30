@@ -119,6 +119,15 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
   - Photos are freely licensed images from Wikimedia Commons (CC BY-SA 4.0). The bike page shows the credit the licence requires (author, licence, link to the source). Only real photos of the right model were used, with no identifiable people. 9 models have no suitable free photo and keep the placeholder.
   - Specs were researched 2026-11-30 from manufacturer and Bangladesh listing sites, and each model cites its source. Figures are included only where sources roughly agree; anything else shows "—".
   - Never use copyrighted press or dealer photos. Real listings will use owner-uploaded photos.
+- **Bike details** (M6, `features/bikes/components/BikeDetailView.tsx`):
+  - Swipeable `ImageGallery` with counter and full-screen viewer, and per-photo credit
+  - Overview (brand, model, category, engine, year, transmission, odometer if given, condition)
+  - Pricing (hour/day/month, refundable deposit, helmets x2 per day)
+  - Description, features, specs, owner card (verification, rating, completed rentals)
+  - Approximate-location map placeholder (real map in the Maps milestone; exact address only after booking)
+  - Draft rental conditions, safety requirements, reviews
+  - Actions: wishlist (device-local, `WishlistProvider`), share (system sheet), contact owner (privacy notice: numbers shared after booking), Book Now via `features/booking/navigation.ts` (flip `BOOKING_AVAILABLE` when M7 lands)
+- Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
 - **Request booking** and **Start listing** open an honest "coming soon" dialog until those milestones.
 

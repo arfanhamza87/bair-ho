@@ -52,7 +52,42 @@ export interface BikeModel {
   category: BikeCategoryId;
   engineCc: number;
   specs?: BikeSpecs;
-  photo?: BikePhoto;
+  /** Gallery, first photo is the cover. Empty = branded placeholder. */
+  photos: BikePhoto[];
+}
+
+export interface BikeOwner {
+  id: string;
+  name: string;
+  type: 'individual' | 'shop';
+  isVerified: boolean;
+  rating: number;
+  completedRentals: number;
+  /** ISO date the owner joined. */
+  memberSince: string;
+  /** Typical reply time, e.g. "within an hour". */
+  responseTime?: string;
+  avatarUrl?: string;
+}
+
+export interface BikeReview {
+  id: string;
+  bikeId: string;
+  author: string;
+  rating: number;
+  /** ISO date. */
+  date: string;
+  text: string;
+}
+
+export type BikeCondition = 'excellent' | 'good' | 'fair';
+
+/** Platform-wide rental settings (admin-configurable later). */
+export interface RentalSettings {
+  /** Helmets included in every booking (rider + passenger). */
+  helmetsPerBooking: number;
+  /** Charge per helmet per rental day, in taka. */
+  helmetFeePerDay: number;
 }
 
 export interface ServiceArea {
@@ -82,12 +117,20 @@ export interface Bike {
   /** Remote photo URL. When missing, cards show a branded placeholder. */
   imageUrl?: string;
   availability: BikeAvailability;
+  /** Bike papers checked by BairHo. */
   isVerified: boolean;
-  ownerType: 'individual' | 'shop';
+  owner: BikeOwner;
   doorstepDelivery: boolean;
   isFeatured: boolean;
   /** ISO date the bike was listed. */
   listedAt: string;
+  condition: BikeCondition;
+  /** Odometer reading in km, if the owner provided it. */
+  odometerKm?: number;
+  /** Refundable security deposit in taka. */
+  deposit: number;
+  description: string;
+  features: string[];
 }
 
 export function bikeName(bike: Pick<Bike, 'model'>): string {
