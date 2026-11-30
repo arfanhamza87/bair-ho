@@ -14,6 +14,7 @@ export * from './IconButton';
 export * from './LoadingSkeleton';
 export * from './MenuList';
 export * from './OtpInput';
+export * from './PhotoUploadTile';
 export * from './PriceTag';
 export * from './Rating';
 export * from './Screen';

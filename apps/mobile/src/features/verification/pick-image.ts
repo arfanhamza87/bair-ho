@@ -14,10 +14,13 @@ export class PermissionDeniedError extends Error {
 }
 
 /**
- * Lets the user take or choose a document photo and returns its local URI
+ * Lets the user take or choose a photo (documents, bike photos) and returns its local URI
  * (null if they cancel). The photo stays on the device in this preview.
  */
-export async function pickDocumentImage(source: PickSource, { selfie = false } = {}): Promise<string | null> {
+export async function pickDocumentImage(
+  source: PickSource,
+  { selfie = false, aspect }: { selfie?: boolean; aspect?: [number, number] } = {},
+): Promise<string | null> {
   const permission =
     source === 'camera'
       ? await ImagePicker.requestCameraPermissionsAsync()
@@ -28,7 +31,7 @@ export async function pickDocumentImage(source: PickSource, { selfie = false } =
     mediaTypes: ['images'],
     quality: 0.7,
     allowsEditing: true,
-    aspect: selfie ? [1, 1] : [16, 10],
+    aspect: aspect ?? (selfie ? [1, 1] : [16, 10]),
     cameraType: selfie ? ImagePicker.CameraType.front : ImagePicker.CameraType.back,
   };
   const result =

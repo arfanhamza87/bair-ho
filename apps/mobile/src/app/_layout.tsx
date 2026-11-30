@@ -13,6 +13,7 @@ import { EmptyState, Screen } from '@/components/ui';
 import { isDev } from '@/config/env';
 import { PreferencesProvider } from '@/features/account/PreferencesProvider';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { OwnerProvider } from '@/features/listing/OwnerProvider';
 import { LocationProvider } from '@/features/location/LocationProvider';
 import { BookingsProvider } from '@/features/my-bookings/BookingsProvider';
 import { OnboardingProvider, useOnboarding } from '@/features/onboarding/OnboardingProvider';
@@ -40,8 +41,10 @@ export default function RootLayout() {
               <VerificationProvider>
                 <BookingsProvider>
                   <PreferencesProvider>
-                    <StatusBar style="light" />
-                    <RootNavigator />
+                    <OwnerProvider>
+                      <StatusBar style="light" />
+                      <RootNavigator />
+                    </OwnerProvider>
                   </PreferencesProvider>
                 </BookingsProvider>
               </VerificationProvider>
@@ -132,6 +135,10 @@ function RootNavigator() {
             <Stack.Screen name="personal-info" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="help" />
+            <Stack.Screen name="list/owner" />
+            <Stack.Screen name="list/[step]" />
+            <Stack.Screen name="list/submitted" options={{ gestureEnabled: false, animation: 'fade' }} />
+            <Stack.Screen name="my-listings/[id]" />
           </Stack.Protected>
           <Stack.Protected guard={showOnboarding}>
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

@@ -19,6 +19,7 @@ Motorcycle rental marketplace for Bangladesh. Renters book verified bikes from i
 | Delivery fee | **৳150** flat for doorstep delivery by BairHo staff (pickup is free). |
 | Handover hours | **7:00 AM – 10:00 PM** for pickup and return. |
 | Cancellation | **Full refund 24 h or more before pickup; within 24 h, 50% of the charges** (rental, helmets, delivery and service fee) are refunded. The security deposit is always returned in full. `refundForCancellation` / `CANCELLATION_POLICY` in `packages/shared/src/booking.ts`. |
+| Listing a bike | Owners must submit their **identity verification** and the bike's **registration papers** (registration certificate front/back and tax token; insurance optional). **6 photos required** (front, back, both sides, dashboard, engine; up to 4 extra). Models not in the list are allowed (**Other**, checked by admin). **No age limit** on bikes. Rules in `packages/shared/src/listing.ts`. |
 | Money rules in code | `packages/shared/src/pricing.ts` (`securityDeposit`, `platformCommission`, `ownerPayout`). Rates are defaults that become admin-configurable. |
 
 Still open: helmet fee amount (sample ৳50 per helmet per day), late-return, fuel and damage policies.
@@ -170,9 +171,15 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
     - Settings: notification preferences (local), "Keep me signed in", language, version.
     - Help: FAQs state decided rules only (including cancellation); no support contact yet.
   - New design-system parts: `MenuGroup`, `MenuRow`, `SwitchRow` (`components/ui/MenuList.tsx`).
+- **Become an owner and list a bike** (M10, frontend preview):
+  - **List bike tab** (`features/listing/*`): owner landing (benefits, how it works, safety) → **owner registration** (`/list/owner`: individual or rental shop, address; shops add shop name and trade licence; Zod `ownerProfileSchema`) → 10-step form at `/list/[step]` (category, model incl. Other, specs, 6 photos, registration papers, pickup location, pricing with similar-bike range and "you earn" after 30%, availability, review with Edit per section, submit).
+  - Validation per step lives in shared `validateListingStep`; Next shows field errors. Photos and papers use camera/gallery with preview (retake / replace / remove) and stay on the phone.
+  - Submit needs identity verification submitted (pending or verified) and a declaration. It then shows **Pending admin approval** (`/list/submitted`); the tab becomes **My listings** (`/my-listings/[id]` read-only summary).
+  - `OwnerProvider` saves owner details, the draft and submitted listings per account (`bairho.owner.v1.<userId>`). No upload, no real approval; pending listings do not appear in Explore.
+  - New design-system part: `PhotoUploadTile`.
 - Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
-- **Request booking** and **Start listing** open an honest "coming soon" dialog until those milestones.
+
 
 ## Data model (planned, built in M3)
 
