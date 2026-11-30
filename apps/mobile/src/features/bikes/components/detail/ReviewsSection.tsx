@@ -6,7 +6,7 @@ import { AppText, Avatar, Button, Rating } from '@/components/ui';
 import { colors } from '@/theme';
 import type { BikeReview } from '@/types/bike';
 
-const INITIAL_COUNT = 3;
+const INITIAL_COUNT = 2;
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

@@ -12,8 +12,9 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ImageGallery, PhotoCredit, SpecsTable } from '@/components/bike';
+import { BikeInfoCard, ImageGallery, PhotoCredit } from '@/components/bike';
 import {
+  Accordion,
   AppText,
   BottomSheet,
   ConfirmationModal,
@@ -35,7 +36,6 @@ import {
   LocationCard,
   OwnerCard,
   PricingCard,
-  QuickFacts,
   TermList,
 } from './detail/DetailParts';
 import { ReviewsSection } from './detail/ReviewsSection';
@@ -166,24 +166,19 @@ export function BikeDetailView({
             </AppText>
           </View>
 
-          <DetailSection title="Overview">
-            <QuickFacts bike={bike} categoryLabel={categoryLabel} />
-          </DetailSection>
-
           <DetailSection title="Pricing">
             <PricingCard bike={bike} settings={settings} />
           </DetailSection>
 
           <DetailSection title="About this bike">
             <AppText tone="secondary">{bike.description}</AppText>
+            <View className="mt-4">
+              <FeatureList features={bike.features} />
+            </View>
           </DetailSection>
 
-          <DetailSection title="Features">
-            <FeatureList features={bike.features} />
-          </DetailSection>
-
-          <DetailSection title="Specifications">
-            <SpecsTable model={bike.model} />
+          <DetailSection title="Bike details">
+            <BikeInfoCard bike={bike} categoryLabel={categoryLabel} />
           </DetailSection>
 
           <DetailSection title="Owner">
@@ -194,13 +189,18 @@ export function BikeDetailView({
             <LocationCard bike={bike} />
           </DetailSection>
 
-          <DetailSection title="Rental conditions" subtitle="Draft terms for preview">
-            <TermList items={RENTAL_CONDITIONS} />
-          </DetailSection>
-
-          <DetailSection title="Safety requirements">
-            <TermList items={SAFETY_REQUIREMENTS} tone="safety" />
-          </DetailSection>
+          <View className="mt-9">
+            <Accordion title="Rental rules and safety" subtitle="Helmets, documents, deposit and returns">
+              <AppText variant="overline" tone="muted" className="mt-3">
+                Safety
+              </AppText>
+              <TermList items={SAFETY_REQUIREMENTS} tone="safety" bare />
+              <AppText variant="overline" tone="muted" className="mt-3">
+                Rental conditions (draft)
+              </AppText>
+              <TermList items={RENTAL_CONDITIONS} bare />
+            </Accordion>
+          </View>
 
           <DetailSection title="Customer reviews">
             <ReviewsSection rating={bike.rating} reviewCount={bike.reviewCount} reviews={reviews} />

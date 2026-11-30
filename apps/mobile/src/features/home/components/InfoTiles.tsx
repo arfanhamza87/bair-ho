@@ -10,28 +10,7 @@ export interface InfoItem {
   description: string;
 }
 
-/** 2-column grid of feature tiles ("Why choose BairHo?"). */
-export function FeatureGrid({ items }: { items: readonly InfoItem[] }) {
-  return (
-    <View className="flex-row flex-wrap justify-between" style={{ rowGap: 12 }}>
-      {items.map(({ icon: Icon, title, description }) => (
-        <View key={title} className="w-[48.5%] rounded-lg border border-line bg-surface-card p-4">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
-            <Icon size={20} color={colors.accent.DEFAULT} />
-          </View>
-          <AppText variant="cardTitle" className="mt-3">
-            {title}
-          </AppText>
-          <AppText variant="caption" className="mt-1">
-            {description}
-          </AppText>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** Vertical checklist card ("Safety and trust"). */
+/** Short checklist card (Home "Why BairHo"). */
 export function TrustList({ items }: { items: readonly InfoItem[] }) {
   return (
     <View className="rounded-lg border border-line bg-surface-card px-4">

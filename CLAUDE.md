@@ -41,5 +41,6 @@ Add mobile dependencies with `npx expo install <pkg>` from `apps/mobile` (picks 
 - Build screens from `@/components/ui`, `@/components/bike` and `@/components/navigation`. Colours, type and radii come from tokens (`src/theme/tokens.js`); never hard-code hex values in screens.
 - Text: `AppText` with `variant`/`weight`/`tone` props. Never put colour, size or weight classes in its `className`. Use `font-jakarta-*`, not `font-bold`.
 - Icons: Lucide only (`lucide-react-native`).
+- Never put layout styles (width, height, margins, flex) in a `Pressable` `style={({ pressed }) => …}` function. NativeWind drops them when `className` is also set (this once stretched the Home cards off-screen). Use a wrapper `View style={{ width }}` and keep the style function for opacity/transform only.
 - Tests: React Native Testing Library v14, where `render` and `fireEvent` are async (always `await` them). Reanimated is replaced in Jest by `apps/mobile/test/reanimated-mock.js`; add any newly used Reanimated APIs there.
 - Shared logic (formatting, constants, Zod schemas, DB types) goes in `packages/shared`.

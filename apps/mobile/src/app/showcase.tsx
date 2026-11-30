@@ -179,11 +179,8 @@ export default function ShowcaseScreen() {
             <CategoryCard
               key={item.id}
               label={item.label}
-              tagline={item.tagline}
               icon={CATEGORY_ICONS[item.id]}
-              models={(catalog?.models ?? [])
-                .filter((model) => model.category === item.id)
-                .map((model) => model.name)}
+              modelCount={(catalog?.models ?? []).filter((model) => model.category === item.id).length}
               selected={category === item.id}
               onPress={() => setCategory(item.id)}
             />

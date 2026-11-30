@@ -1,3 +1,4 @@
+export * from './Accordion';
 export * from './AppText';
 export * from './Avatar';
 export * from './BottomSheet';

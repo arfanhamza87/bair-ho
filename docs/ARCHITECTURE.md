@@ -113,7 +113,11 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
 - Tabs: **Home**, **Explore**, **Bookings**, **List Bike**, **Profile**. Stack screens: `bike/[id]`, `notifications`.
 - **Data layer:** `src/features/bikes/api.ts` is the ONLY reader of `src/mock-data/` (categories, models, areas, listings, shaped like the future tables). `BIKE_DATA_SOURCE = 'sample'` shows a "Sample listings" notice. Switching to Supabase means replacing those function bodies; screens use `useBikes` / `useBike` / `useCatalog` (TanStack Query).
 - **Search and filters** (`features/bikes/search.ts`, pure): word-start matching on model, brand, category and location. Filters: category, brands, models, engine band, min/max price, rental period (hour/day/month, which drives price filtering, sorting and the price shown on cards), area and availability. Sorts: best match, price low/high, highest rated, recently added, popularity. `filter-chips.ts` builds the removable active-filter chips. Home and Explore sections are selectors over the same data.
-- **Explore** (M5): search, category tabs, Recommended and Popular rows (when no search or filters are active), all/results list with count and sort, filter bottom sheet (draft state, live "Show N bikes", price-range validation), removable chips and Clear filters.
+- **Simplicity rule (owner feedback, 2026-11-30):** each screen has one job, with no duplicated sections across screens.
+  - **Home** = header, short hero ("Explore bikes"), categories, featured bikes, a slim owner banner and three "Why BairHo" points. No search on Home.
+  - **Explore** = search, filter button, category tabs, active chips, then one list with count and sort.
+  - **Bike detail** = a merged "Bike details" list (key rows plus "Show all"), with rules and safety folded into an Accordion.
+- **Explore** (M5): search, category tabs, results list with count and sort, filter bottom sheet (draft state, live "Show N bikes", price-range validation), removable chips and Clear filters.
 - Categories follow the owner's brief: Sports, Naked / Street, Adventure / Touring, with their model lists.
 - **Sample photos and specs** (`mock-data/catalog.ts`):
   - Photos are freely licensed images from Wikimedia Commons (CC BY-SA 4.0). The bike page shows the credit the licence requires (author, licence, link to the source). Only real photos of the right model were used, with no identifiable people. 9 models have no suitable free photo and keep the placeholder.

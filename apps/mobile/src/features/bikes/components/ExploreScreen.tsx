@@ -11,22 +11,14 @@ import {
   LoadingSkeleton,
   Screen,
   SearchBar,
-  SectionHeader,
 } from '@/components/ui';
 import { useBikes, useCatalog } from '@/features/bikes/hooks';
 import { openBike, type ExploreParams } from '@/features/bikes/navigation';
-import {
-  countActiveFilters,
-  popularBikes,
-  recommendedBikes,
-  searchBikes,
-  SORT_OPTIONS,
-  type BikeFilters,
-} from '@/features/bikes/search';
+import { countActiveFilters, searchBikes, SORT_OPTIONS, type BikeFilters } from '@/features/bikes/search';
 import { HorizontalList } from '@/features/home/components/HorizontalList';
 import { useLocation } from '@/features/location/LocationProvider';
 import { colors } from '@/theme';
-import type { BikeCategoryId } from '@/types/bike';
+import type { Bike, BikeCategoryId } from '@/types/bike';
 import { cn } from '@/utils/cn';
 
 import { activeFilterChips } from '../filter-chips';
@@ -42,6 +34,7 @@ function initialFilters(initial: ExploreParams): BikeFilters {
   };
 }
 
+/** Explore: search, category tabs, filters and one results list. */
 export function ExploreScreen({ initial }: { initial: ExploreParams }) {
   const catalog = useCatalog();
   const bikesQuery = useBikes();
@@ -62,9 +55,8 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
   const full: BikeFilters = { ...filters, areaId };
   const results = searchBikes(bikes, full, categories);
   const activeCount = countActiveFilters(full);
-  const chips = activeFilterChips(filters, catalog.data);
+  const chips = activeFilterChips(filters, catalog.data).filter((chip) => chip.key !== 'category');
   const hasQuery = Boolean(filters.query?.trim());
-  const showDiscovery = !hasQuery && activeCount === 0;
   const isLoading = bikesQuery.isPending || catalog.isPending;
   const sortLabel = SORT_OPTIONS.find((option) => option.id === filters.sort)?.label ?? 'Sort';
 
@@ -75,28 +67,24 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
     setAreaId(null);
   }
 
-  const renderCard = (bike: (typeof results)[number], variant: 'list' | 'compact') => (
+  const renderCard = (bike: Bike) => (
     <BikeCard
       key={bike.id}
       bike={bike}
-      variant={variant}
+      variant="list"
       priceUnit={period}
       categoryLabel={categoryLabel(bike.model.category)}
       onPress={() => openBike(bike.id)}
-      width={variant === 'compact' ? 200 : undefined}
-      className={variant === 'list' ? 'mb-3' : undefined}
+      className="mb-3"
     />
   );
 
   return (
     <Screen>
       <AppText variant="heading">Explore</AppText>
-      <AppText tone="secondary" className="mt-1">
-        Find the right motorcycle for your ride.
-      </AppText>
 
       <SearchBar
-        className="mt-5"
+        className="mt-4"
         value={filters.query ?? ''}
         onChangeText={(text) => update({ query: text })}
         placeholder="Search R15, Gixxer, NX200, V-Strom…"
@@ -144,18 +132,16 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
                 accessibilityHint="Removes this filter"
               />
             ) : null}
-            {chips
-              .filter((chip) => chip.key !== 'category')
-              .map((chip) => (
-                <FilterChip
-                  key={chip.key}
-                  label={chip.label}
-                  trailingIcon={X}
-                  selected
-                  onPress={() => setFilters((current) => chip.remove(current))}
-                  accessibilityHint="Removes this filter"
-                />
-              ))}
+            {chips.map((chip) => (
+              <FilterChip
+                key={chip.key}
+                label={chip.label}
+                trailingIcon={X}
+                selected
+                onPress={() => setFilters((current) => chip.remove(current))}
+                accessibilityHint="Removes this filter"
+              />
+            ))}
             <Pressable
               onPress={clearAll}
               accessibilityRole="button"
@@ -184,52 +170,24 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
       ) : isLoading ? (
         <View className="mt-6">
           {[0, 1, 2, 3].map((key) => (
-            <LoadingSkeleton key={key} height={120} radius={16} style={{ marginBottom: 12 }} />
+            <LoadingSkeleton key={key} height={110} radius={16} style={{ marginBottom: 12 }} />
           ))}
         </View>
       ) : (
         <>
-          {showDiscovery ? (
-            <>
-              <View className="mt-8">
-                <SectionHeader title="Recommended for you" subtitle="Top rated and ready to ride" />
-                <View className="-mx-5">
-                  <HorizontalList>
-                    {recommendedBikes(bikes, null).map((bike) => renderCard(bike, 'compact'))}
-                  </HorizontalList>
-                </View>
-              </View>
-              <View className="mt-8">
-                <SectionHeader title="Popular motorcycles" subtitle="Most-rented by riders" />
-                <View className="-mx-5">
-                  <HorizontalList>
-                    {popularBikes(bikes).map((bike) => renderCard(bike, 'compact'))}
-                  </HorizontalList>
-                </View>
-              </View>
-            </>
-          ) : null}
-
           {/* Result count + sort */}
-          <View className="mb-3 mt-8 flex-row items-center justify-between">
-            <View>
-              {showDiscovery ? (
-                <AppText variant="section">All motorcycles</AppText>
-              ) : (
-                <AppText variant="section">Results</AppText>
-              )}
-              <AppText variant="bodySm" tone="secondary" accessibilityLiveRegion="polite">
-                {results.length === 1 ? '1 bike' : `${results.length} bikes`}
-              </AppText>
-            </View>
+          <View className="mb-3 mt-5 flex-row items-center justify-between">
+            <AppText variant="bodySm" weight="semibold" tone="secondary" accessibilityLiveRegion="polite">
+              {results.length === 1 ? '1 bike' : `${results.length} bikes`}
+            </AppText>
             <Pressable
               onPress={() => setSortOpen(true)}
               accessibilityRole="button"
               accessibilityLabel={`Sort: ${sortLabel}. Change sorting`}
               hitSlop={10}
-              className="flex-row items-center rounded-full border border-line bg-surface-card px-3 py-2">
+              className="flex-row items-center">
               <ArrowUpDown size={15} color={colors.accent.text} />
-              <AppText variant="bodySm" weight="semibold" className="ml-1.5">
+              <AppText variant="bodySm" weight="semibold" tone="accent" className="ml-1.5">
                 {sortLabel}
               </AppText>
             </Pressable>
@@ -251,7 +209,7 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
               }
             />
           ) : (
-            results.map((bike) => renderCard(bike, 'list'))
+            results.map(renderCard)
           )}
         </>
       )}

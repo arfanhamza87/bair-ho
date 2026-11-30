@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Share } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { BikeInfoCard } from '@/components/bike/BikeInfoCard';
 import { ImageGallery } from '@/components/bike/ImageGallery';
 import { fetchBike, fetchBikeReviews, fetchRentalSettings } from '@/features/bikes/api';
 import { BikeDetailView, shareMessage } from '@/features/bikes/components/BikeDetailView';
@@ -137,7 +138,7 @@ describe('BikeDetailView', () => {
     const bike = (await fetchBike('bk-006'))!;
     await renderDetail(bike);
     expect(screen.getByText('Port City Moto Rentals')).toBeTruthy();
-    expect(screen.getByText('Identity verified by BairHo')).toBeTruthy();
+    expect(screen.getByText(/Identity verified by BairHo/)).toBeTruthy();
     expect(screen.getByLabelText('158 completed rentals')).toBeTruthy();
     expect(screen.getByLabelText('Owner rating 4.9 out of 5')).toBeTruthy();
   });
@@ -149,7 +150,12 @@ describe('BikeDetailView', () => {
     expect(screen.getByText('Luggage rack')).toBeTruthy();
     expect(screen.getAllByText('Agrabad, Chattogram')).toHaveLength(2); // title row + location card
     expect(screen.getByText(/exact pickup point is shared after your booking/)).toBeTruthy();
+
+    // Rules and safety are folded away until tapped.
+    expect(screen.queryByText(/Helmets are mandatory for both rider and passenger/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Rental rules and safety' }));
     expect(screen.getByText(/Helmets are mandatory for both rider and passenger/)).toBeTruthy();
+    expect(screen.getByText(/Return the bike with the same fuel level/)).toBeTruthy();
     expect(screen.getByText('Shuvo D.')).toBeTruthy();
     expect(screen.getByText('Based on 12 rentals')).toBeTruthy();
   });
@@ -231,3 +237,28 @@ describe('wishlist', () => {
   });
 });
 
+
+describe('BikeInfoCard', () => {
+  it('shows key rows first and the rest on demand, with a dash for unknown specs', async () => {
+    const bike = (await fetchBike('bk-006'))!; // V-Strom SX
+    await render(<BikeInfoCard bike={bike} categoryLabel="Adventure / Touring" />);
+
+    expect(screen.getByLabelText('Max power: 26.1 bhp @ 9,300 rpm')).toBeTruthy();
+    expect(screen.queryByLabelText('Max torque: 22.2 Nm @ 7,300 rpm')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: /Show all details/ }));
+    expect(screen.getByLabelText('Max torque: 22.2 Nm @ 7,300 rpm')).toBeTruthy();
+    expect(screen.getByLabelText('Kerb weight: 167 kg')).toBeTruthy();
+    expect(screen.getByLabelText('ABS: Dual-channel')).toBeTruthy();
+    expect(screen.getByLabelText('Brand: Suzuki')).toBeTruthy();
+    expect(screen.getByText('Source: BikeBD')).toBeTruthy();
+  });
+
+  it('marks unknown figures instead of guessing', async () => {
+    const bike = (await fetchBike('bk-017'))!; // FZS V2: no published specs
+    await render(<BikeInfoCard bike={bike} categoryLabel="Naked / Street" />);
+    await fireEvent.press(screen.getByRole('button', { name: /Show all details/ }));
+    expect(screen.getByLabelText('Max power: not available')).toBeTruthy();
+    expect(screen.getByLabelText('Fuel tank: not available')).toBeTruthy();
+  });
+});

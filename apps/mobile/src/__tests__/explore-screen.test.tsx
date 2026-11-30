@@ -33,20 +33,18 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const search = (text: string) => fireEvent.changeText(screen.getByLabelText(SEARCH_LABEL), text);
 
 describe('Explore screen', () => {
-  it('shows discovery sections and all motorcycles by default', async () => {
+  it('shows one simple list of all motorcycles by default', async () => {
     await renderExplore();
-    expect(screen.getByText('Recommended for you')).toBeTruthy();
-    expect(screen.getByText('Popular motorcycles')).toBeTruthy();
-    expect(screen.getByText('All motorcycles')).toBeTruthy();
     expect(count()).toBe('17 bikes');
+    expect(screen.queryByText('Recommended for you')).toBeNull();
+    expect(screen.getAllByRole('button', { name: /rated/ })).toHaveLength(17);
   });
 
-  it('searches by model and hides discovery sections', async () => {
+  it('searches by model', async () => {
     await renderExplore();
     await search('nx200');
     expect(count()).toBe('1 bike');
-    expect(screen.getByText('Results')).toBeTruthy();
-    expect(screen.queryByText('Recommended for you')).toBeNull();
+    expect(screen.getByText('Honda NX200')).toBeTruthy();
   });
 
   it('category tabs filter results', async () => {
@@ -136,14 +134,14 @@ describe('Explore screen', () => {
 });
 
 describe('BikeCard', () => {
-  it('shows hourly, daily and monthly prices and responds to taps', async () => {
+  it('shows the daily price, with hourly and monthly in one quiet line, and responds to taps', async () => {
     const bike = (await fetchBike('bk-001'))!;
     const onPress = jest.fn();
     await render(<BikeCard bike={bike} categoryLabel="Sports" onPress={onPress} />);
 
-    expect(screen.getByText('৳350')).toBeTruthy();
     expect(screen.getByText('৳2,200')).toBeTruthy();
-    expect(screen.getByText('৳45,000')).toBeTruthy();
+    expect(screen.getByText('৳350/hr · ৳45,000/mo')).toBeTruthy();
+    expect(screen.getByText('Sports · 155cc · Banani')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: /Yamaha R15 V4/ }));
     expect(onPress).toHaveBeenCalledTimes(1);

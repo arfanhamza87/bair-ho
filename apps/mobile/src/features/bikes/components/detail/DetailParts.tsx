@@ -7,7 +7,6 @@ import {
   MessageCircle,
   Navigation,
   Star,
-  Store,
   Truck,
   Wallet,
 } from 'lucide-react-native';
@@ -17,15 +16,9 @@ import { View } from 'react-native';
 import { PriceBreakdown } from '@/components/bike/PriceBreakdown';
 import { AppText, Avatar, SecondaryButton } from '@/components/ui';
 import { colors } from '@/theme';
-import type { Bike, BikeCondition, RentalSettings } from '@/types/bike';
+import type { Bike, RentalSettings } from '@/types/bike';
 
 import type { TermItem } from '../../rental-terms';
-
-const CONDITION_LABEL: Record<BikeCondition, string> = {
-  excellent: 'Excellent',
-  good: 'Good',
-  fair: 'Fair',
-};
 
 const monthYear = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
@@ -48,40 +41,6 @@ export function DetailSection({
         </AppText>
       ) : null}
       <View className="mt-3">{children}</View>
-    </View>
-  );
-}
-
-/** 2-column grid of basic information. */
-export function QuickFacts({ bike, categoryLabel }: { bike: Bike; categoryLabel: string }) {
-  const facts: { label: string; value: string }[] = [
-    { label: 'Brand', value: bike.model.brand },
-    { label: 'Model', value: bike.model.name },
-    { label: 'Category', value: categoryLabel },
-    { label: 'Engine', value: `${bike.model.engineCc}cc` },
-    { label: 'Year', value: String(bike.year) },
-    { label: 'Transmission', value: bike.transmission === 'automatic' ? 'Automatic' : 'Manual' },
-    ...(bike.odometerKm !== undefined
-      ? [{ label: 'Mileage (odometer)', value: `${bike.odometerKm.toLocaleString('en-US')} km` }]
-      : []),
-    { label: 'Condition', value: CONDITION_LABEL[bike.condition] },
-  ];
-  return (
-    <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
-      {facts.map((fact) => (
-        <View
-          key={fact.label}
-          accessible
-          accessibilityLabel={`${fact.label}: ${fact.value}`}
-          className="w-[48.5%] rounded-md border border-line bg-surface-card px-3 py-3">
-          <AppText variant="overline" tone="muted">
-            {fact.label}
-          </AppText>
-          <AppText variant="cardTitle" className="mt-1" numberOfLines={1}>
-            {fact.value}
-          </AppText>
-        </View>
-      ))}
     </View>
   );
 }
@@ -147,43 +106,38 @@ export function OwnerCard({ bike, onContact }: { bike: Bike; onContact: () => vo
               <BadgeCheck size={16} color={colors.success.DEFAULT} style={{ marginLeft: 6 }} accessibilityLabel="Verified owner" />
             ) : null}
           </View>
-          <View className="mt-0.5 flex-row items-center">
-            {owner.type === 'shop' ? <Store size={13} color={colors.content.secondary} /> : null}
-            <AppText variant="caption" className={owner.type === 'shop' ? 'ml-1' : undefined}>
-              {owner.type === 'shop' ? 'Rental shop' : 'Individual owner'} · Member since {monthYear(owner.memberSince)}
+          <AppText variant="caption" className="mt-0.5">
+            {owner.type === 'shop' ? 'Rental shop' : 'Individual owner'} · Since {monthYear(owner.memberSince)}
+          </AppText>
+          <View className="mt-1 flex-row items-center">
+            <View
+              accessible
+              accessibilityLabel={`Owner rating ${owner.rating.toFixed(1)} out of 5`}
+              className="flex-row items-center">
+              <Star size={13} color={colors.warning.DEFAULT} fill={colors.warning.DEFAULT} />
+              <AppText variant="bodySm" weight="bold" className="ml-1">
+                {owner.rating.toFixed(1)}
+              </AppText>
+            </View>
+            <AppText variant="bodySm" tone="muted" className="mx-1.5">
+              ·
+            </AppText>
+            <AppText
+              variant="bodySm"
+              tone="secondary"
+              accessibilityLabel={`${owner.completedRentals} completed rentals`}>
+              {owner.completedRentals} rentals
             </AppText>
           </View>
-          <AppText variant="caption" tone={owner.isVerified ? 'success' : 'warning'} className="mt-0.5">
-            {owner.isVerified ? 'Identity verified by BairHo' : 'Verification in progress'}
-          </AppText>
         </View>
       </View>
 
-      <View className="mt-4 flex-row rounded-md border border-line">
-        <View accessible accessibilityLabel={`Owner rating ${owner.rating.toFixed(1)} out of 5`} className="flex-1 items-center py-3">
-          <View className="flex-row items-center">
-            <Star size={14} color={colors.warning.DEFAULT} fill={colors.warning.DEFAULT} />
-            <AppText variant="cardTitle" weight="extrabold" className="ml-1">
-              {owner.rating.toFixed(1)}
-            </AppText>
-          </View>
-          <AppText variant="caption">Rating</AppText>
-        </View>
-        <View accessible accessibilityLabel={`${owner.completedRentals} completed rentals`} className="flex-1 items-center border-l border-line py-3">
-          <AppText variant="cardTitle" weight="extrabold">
-            {owner.completedRentals}
-          </AppText>
-          <AppText variant="caption">Rentals</AppText>
-        </View>
-        <View accessible accessibilityLabel={`Usually replies ${owner.responseTime ?? 'not known yet'}`} className="flex-1 items-center border-l border-line px-2 py-3">
-          <AppText variant="bodySm" weight="bold" numberOfLines={1}>
-            {owner.responseTime ? owner.responseTime.replace('within ', '< ') : '—'}
-          </AppText>
-          <AppText variant="caption">Replies</AppText>
-        </View>
-      </View>
+      <AppText variant="caption" tone={owner.isVerified ? 'success' : 'warning'} className="mt-3">
+        {owner.isVerified ? 'Identity verified by BairHo' : 'Verification in progress'}
+        {owner.responseTime ? ` · Usually replies ${owner.responseTime}` : ''}
+      </AppText>
 
-      <SecondaryButton label="Contact owner" leftIcon={MessageCircle} onPress={onContact} className="mt-4" />
+      <SecondaryButton label="Contact owner" leftIcon={MessageCircle} onPress={onContact} className="mt-3" />
     </View>
   );
 }
@@ -256,9 +210,18 @@ export function FeatureList({ features }: { features: readonly string[] }) {
   );
 }
 
-export function TermList({ items, tone = 'neutral' }: { items: readonly TermItem[]; tone?: 'neutral' | 'safety' }) {
+export function TermList({
+  items,
+  tone = 'neutral',
+  bare = false,
+}: {
+  items: readonly TermItem[];
+  tone?: 'neutral' | 'safety';
+  /** No card frame (for use inside another card, e.g. an Accordion). */
+  bare?: boolean;
+}) {
   return (
-    <View className="rounded-lg border border-line bg-surface-card px-4">
+    <View className={bare ? undefined : 'rounded-lg border border-line bg-surface-card px-4'}>
       {items.map(({ icon: Icon, text }, index) => (
         <View key={text} className={`flex-row items-start py-3 ${index > 0 ? 'border-t border-line' : ''}`}>
           <View
