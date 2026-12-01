@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "mobile": "npm run start --workspace=@bairho/mobile",
+    "admin": "npm run dev --workspace=@bairho/admin",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

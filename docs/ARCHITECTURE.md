@@ -59,7 +59,12 @@ apps/mobile/         Expo app (SDK 58, Expo Router, NativeWind)
   src/hooks/         Shared React hooks (fonts…)
   src/types/         UI-level TypeScript types
   src/mock-data/     Development-only sample data (never imported by production code)
-apps/admin/          Next.js admin dashboard (M6)
+apps/admin/          Next.js admin dashboard (frontend preview built in M12)
+  src/app/(dashboard)/ Routes only (Overview, users, listings, catalogue, helmets, bookings, payments…)
+  src/components/    ui/ (Button, Card, Badge, DataTable, Pagination, Tabs, Modal, Fields), layout/, charts/
+  src/features/      Page-specific pieces (users, listings, catalog)
+  src/lib/           store.tsx (demo store), finance.ts (money figures), table.ts, format.ts, types.ts
+  src/mock-data/     Development-only sample data (only lib/store.tsx imports it)
 packages/shared/     Code shared by app, admin and server: constants, formatting, Zod schemas, DB types
 supabase/            Migrations, Edge Functions, RLS tests, dev seed (M1+)
 docs/                This file and decision notes
@@ -190,6 +195,14 @@ Dark, premium theme. Tagline: "Ride Your Way. Rent Your Freedom."
 - Sample owners, reviews, deposits and helmet fee (`mock-data/owners.ts`, `mock-data/reviews.ts`) are fictional; the deposit and helmet amounts are placeholders until the owner decides them.
 - **Area** selection is a device-local list of areas (`LocationProvider`), not GPS (Maps milestone).
 
+## Admin dashboard (M12, frontend preview with sample data)
+
+- Separate web app in `apps/admin` (Next.js 16 App Router, Tailwind 4, Recharts, `lucide-react`). Run with `npm run admin` (http://localhost:3000).
+- **No login and no database yet.** All data comes from `src/mock-data` through one demo store (`lib/store.tsx`, a React reducer). Approvals, edits and deletions last while you click around and reset on refresh; the header says so. Real admin accounts (`admin_users`), permissions and the audit log come with the backend.
+- **Design:** dark sidebar (mobile surface colours) with a light content area; brand red and Plus Jakarta Sans from the app. Tokens live in `src/app/globals.css` (`@theme`); components use token classes only. Noto Sans Bengali is loaded only as a fallback so the ৳ sign renders. Status badges always pair colour with a label and icon.
+- **Screens:** Overview (8 cards, rental value chart, needs-attention list, latest bookings) · Users / Bike Owners / Renters (one table component with search, filters, pagination; profile page with suspend/reactivate and ID approve/reject) · Motorcycle Listings (Pending / Approved / Rejected; detail page with photo and paper checklist; approve, or reject with a required reason) · Categories (categories + brands) and Bike Models (add/edit/delete in dialogs; deleting something still in use is blocked) · Helmet Management (stock per size, price, offered in app; helmets out = active bookings × 2) · Bookings (filters, detail with timeline, payment and money split) · Payments (rental value, commission, owner earnings, refunds, weekly bKash payouts; charts plus tables) · Reviews (hide/show) · Disputes (open → investigating → resolved with a written decision) · Reports · Settings (read-only rules).
+- **Money figures** (`lib/finance.ts`) reuse the shared rules: 30% commission, `refundForCancellation`, `keptRentalOnLateCancel`, `weeklyPayouts`. Money counts when a trip is completed (or a booking is cancelled/rejected/expired); deposits are never counted as revenue. "Revenue" = everything BairHo keeps minus the owner's share (commission + helmet, delivery and service fees).
+- Sample bookings are generated with a fixed seed around a fixed demo date (1 Dec 2026, `lib/demo-clock.ts`) so numbers never change between loads, and no bike is double-booked.
 
 ## Data model (planned, built in M3)
 

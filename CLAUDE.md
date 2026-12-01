@@ -10,7 +10,7 @@ Mobile-specific Expo guidance: [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md). E
 - Run typecheck, lint and tests and fix errors before calling a milestone complete.
 - Never fake functionality. If credentials/API keys are needed, ask the owner to configure them.
 - Don't delete working functionality without explaining why.
-- Sample data lives only in `apps/mobile/src/mock-data/` (or `supabase/seed.sql`), never in production paths.
+- Sample data lives only in `apps/mobile/src/mock-data/`, `apps/admin/src/mock-data/` (or `supabase/seed.sql`), never in production paths.
 - Never put the Supabase service-role key or other secrets in the mobile app.
 - Commits are authored by the owner only: do NOT add `Co-Authored-By: Claude` (or any AI attribution) to commit messages or PR descriptions.
 
@@ -19,6 +19,7 @@ Mobile-specific Expo guidance: [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md). E
 ```bash
 npm install                  # install all workspaces
 npm run mobile               # start Expo dev server
+npm run admin                # start the admin dashboard (http://localhost:3000)
 npm run typecheck            # tsc across workspaces
 npm run lint                 # eslint across workspaces
 npm test                     # unit tests across workspaces
@@ -44,3 +45,11 @@ Add mobile dependencies with `npx expo install <pkg>` from `apps/mobile` (picks 
 - Never put layout styles (width, height, margins, flex) in a `Pressable` `style={({ pressed }) => …}` function. NativeWind drops them when `className` is also set (this once stretched the Home cards off-screen). Use a wrapper `View style={{ width }}` and keep the style function for opacity/transform only.
 - Tests: React Native Testing Library v14, where `render` and `fireEvent` are async (always `await` them). Reanimated is replaced in Jest by `apps/mobile/test/reanimated-mock.js`; add any newly used Reanimated APIs there.
 - Shared logic (formatting, constants, Zod schemas, DB types) goes in `packages/shared`.
+
+## Admin dashboard (`apps/admin`)
+
+- Next.js App Router: routes only in `src/app/(dashboard)/`; build pages from `src/components/ui` (DataTable, Pagination, Tabs, Modal, Fields, StatCard, Badge).
+- Colours, radii and fonts are Tailwind tokens in `src/app/globals.css` (`@theme`); never hard-code hex values in components. Icons: `lucide-react`.
+- Every status shows a label and icon (`StatusBadge`), never colour alone.
+- Only `src/lib/store.tsx` imports `src/mock-data`. Money figures must use the shared rules via `src/lib/finance.ts`.
+- Tests: Vitest + React Testing Library (`npm test --workspace=@bairho/admin`).
