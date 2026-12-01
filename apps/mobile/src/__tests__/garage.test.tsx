@@ -154,12 +154,22 @@ describe('garage model', () => {
 });
 
 describe('GarageDashboard', () => {
-  function Harness({ onOpenRequest = jest.fn() }: { onOpenRequest?: (id: string) => void }) {
+  function Harness({
+    onOpenRequest = jest.fn(),
+    onAddBike = () => undefined,
+    onContinueDraft,
+    list = garageBikes,
+  }: {
+    onOpenRequest?: (id: string) => void;
+    onAddBike?: () => void;
+    onContinueDraft?: () => void;
+    list?: GarageBike[];
+  }) {
     const [section, setSection] = useState<GarageSection>('overview');
     const [tab, setTab] = useState<RequestTab>('pending');
     return (
       <GarageDashboard
-        bikes={garageBikes}
+        bikes={list}
         requests={requests}
         payouts={payouts(requests, NOW, 0.3)}
         now={NOW}
@@ -170,11 +180,38 @@ describe('GarageDashboard', () => {
         onChangeRequestTab={setTab}
         onOpenBike={() => undefined}
         onOpenRequest={onOpenRequest}
-        onAddBike={() => undefined}
+        onAddBike={onAddBike}
+        onContinueDraft={onContinueDraft}
+        draftTitle={onContinueDraft ? 'Honda CB Hornet 160R' : undefined}
         payoutAccount="••••5678"
       />
     );
   }
+
+  it('bikes section starts with an Add bike button', async () => {
+    const onAddBike = jest.fn();
+    await render(<Harness onAddBike={onAddBike} />);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Bikes' }));
+    await fireEvent.press(button('Add bike'));
+    expect(onAddBike).toHaveBeenCalledTimes(1);
+  });
+
+  it('with no bikes the button says List your first bike', async () => {
+    await render(<Harness list={[]} />);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Bikes' }));
+    expect(button('List your first bike')).toBeTruthy();
+    expect(screen.getByText('No bikes yet')).toBeTruthy();
+  });
+
+  it('an unfinished draft replaces the add button and explains why', async () => {
+    const onContinueDraft = jest.fn();
+    await render(<Harness onContinueDraft={onContinueDraft} />);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Bikes' }));
+    expect(screen.queryByRole('button', { name: 'Add bike' })).toBeNull();
+    expect(screen.getByText('Finish this draft to add another bike.')).toBeTruthy();
+    await fireEvent.press(button('Continue'));
+    expect(onContinueDraft).toHaveBeenCalledTimes(1);
+  });
 
   it('overview shows the six numbers and requests waiting', async () => {
     await render(<Harness />);

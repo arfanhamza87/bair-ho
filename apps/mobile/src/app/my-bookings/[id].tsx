@@ -3,13 +3,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarX, CircleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 
-import { ConfirmationModal, EmptyState, Screen } from '@/components/ui';
+import { ConfirmationModal, EmptyState, ErrorScreen, LoadingScreen, Screen } from '@/components/ui';
 import { useBike, useRentalSettings } from '@/features/bikes/hooks';
 import { useHelmets } from '@/features/helmets/api';
 import { describeSelections } from '@/features/helmets/selection';
 import { useMyBookings } from '@/features/my-bookings/BookingsProvider';
 import { BookingDetailView } from '@/features/my-bookings/components/BookingDetailView';
 import { bookingStatus, canCancel, canReview } from '@/features/my-bookings/model';
+import { combineQueries } from '@/lib/query-state';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/bookings'));
 
@@ -22,9 +23,11 @@ export default function MyBookingDetailScreen() {
   const helmets = useHelmets();
   const [confirmCancel, setConfirmCancel] = useState(false);
 
+  const queries = combineQueries(bike, settings, helmets);
+  if (booking && queries.error) return <ErrorScreen onRetry={queries.retry} />;
+  if (!ready || (booking && queries.loading)) return <LoadingScreen />;
+
   if (!booking || !bike.data || !settings.data) {
-    const loading = !ready || (booking && (bike.isPending || settings.isPending));
-    if (loading) return <Screen>{null}</Screen>;
     return (
       <Screen>
         <EmptyState

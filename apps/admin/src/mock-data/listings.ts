@@ -1,6 +1,6 @@
 /**
  * DEVELOPMENT-ONLY listings. Approved ones are the 17 bikes in the mobile sample
- * data (same ids, models, areas and owners); pending and rejected ones are extra
+ * data (same ids, models, areas, owners and prices); pending and rejected ones are extra
  * examples for the approval screens. Registration numbers are invented.
  */
 import type { Listing } from '@/lib/types';
@@ -8,26 +8,26 @@ import type { Listing } from '@/lib/types';
 const ALL_PAPERS = { registrationFront: true, registrationBack: true, taxToken: true, insurance: true };
 const NO_INSURANCE = { ...ALL_PAPERS, insurance: false };
 
-type Seed = Pick<Listing, 'id' | 'modelId' | 'ownerId' | 'area' | 'city' | 'year' | 'color'> & { day: number };
+type Seed = Pick<Listing, 'id' | 'modelId' | 'ownerId' | 'area' | 'city' | 'year' | 'color' | 'pricing'>;
 
 const APPROVED: Seed[] = [
-  { id: 'bk-001', modelId: 'yamaha-r15-v4', ownerId: 'own-02', area: 'Banani', city: 'Dhaka', year: 2024, day: 2200, color: 'Racing Blue' },
-  { id: 'bk-002', modelId: 'yamaha-fzs-v3', ownerId: 'own-01', area: 'Mirpur', city: 'Dhaka', year: 2023, day: 1400, color: 'Matte Black' },
-  { id: 'bk-003', modelId: 'suzuki-gixxer-sf', ownerId: 'own-03', area: 'Gulshan', city: 'Dhaka', year: 2023, day: 1800, color: 'Triton Blue' },
-  { id: 'bk-004', modelId: 'honda-hornet-2', ownerId: 'own-02', area: 'Dhanmondi', city: 'Dhaka', year: 2024, day: 1900, color: 'Pearl Red' },
-  { id: 'bk-005', modelId: 'bajaj-pulsar-n160', ownerId: 'own-04', area: 'Uttara', city: 'Dhaka', year: 2023, day: 1300, color: 'Racing Red' },
-  { id: 'bk-006', modelId: 'suzuki-v-strom-sx', ownerId: 'own-05', area: 'Agrabad', city: 'Chattogram', year: 2024, day: 2800, color: 'Champion Yellow' },
-  { id: 'bk-007', modelId: 'yamaha-mt-15', ownerId: 'own-06', area: 'Bashundhara', city: 'Dhaka', year: 2024, day: 2000, color: 'Cyan Storm' },
-  { id: 'bk-008', modelId: 'suzuki-gsx-r150', ownerId: 'own-02', area: 'Gulshan', city: 'Dhaka', year: 2023, day: 2100, color: 'Metallic Grey' },
-  { id: 'bk-009', modelId: 'honda-x-blade', ownerId: 'own-08', area: 'Mohammadpur', city: 'Dhaka', year: 2022, day: 1200, color: 'Matte Marvel Blue' },
-  { id: 'bk-010', modelId: 'bajaj-pulsar-n250', ownerId: 'own-02', area: 'Uttara', city: 'Dhaka', year: 2024, day: 2400, color: 'Techno Grey' },
-  { id: 'bk-011', modelId: 'honda-nx200', ownerId: 'own-07', area: 'Zindabazar', city: 'Sylhet', year: 2024, day: 2300, color: 'Athletic Blue' },
-  { id: 'bk-012', modelId: 'lifan-kpt-150', ownerId: 'own-04', area: 'GEC Circle', city: 'Chattogram', year: 2023, day: 1100, color: 'White' },
-  { id: 'bk-013', modelId: 'suzuki-gixxer', ownerId: 'own-01', area: 'Mirpur', city: 'Dhaka', year: 2022, day: 1300, color: 'Glass Sparkle Black' },
-  { id: 'bk-014', modelId: 'yamaha-r15-v3', ownerId: 'own-03', area: 'Dhanmondi', city: 'Dhaka', year: 2022, day: 1900, color: 'Thunder Grey' },
-  { id: 'bk-015', modelId: 'gpx-demon-gr165r', ownerId: 'own-02', area: 'Banani', city: 'Dhaka', year: 2023, day: 1600, color: 'Red Black' },
-  { id: 'bk-016', modelId: 'yamaha-fzs-v4', ownerId: 'own-02', area: 'Gulshan', city: 'Dhaka', year: 2025, day: 1700, color: 'Dark Matte Blue' },
-  { id: 'bk-017', modelId: 'yamaha-fzs-v2', ownerId: 'own-08', area: 'Mohammadpur', city: 'Dhaka', year: 2021, day: 1100, color: 'Black' },
+  { id: 'bk-001', modelId: 'yamaha-r15-v4', ownerId: 'own-02', area: 'Banani', city: 'Dhaka', year: 2024, pricing: { hour: 350, day: 2200, month: 45000 }, color: 'Racing Blue' },
+  { id: 'bk-002', modelId: 'yamaha-fzs-v3', ownerId: 'own-01', area: 'Mirpur', city: 'Dhaka', year: 2023, pricing: { hour: 180, day: 1200, month: 24000 }, color: 'Matte Black' },
+  { id: 'bk-003', modelId: 'suzuki-gixxer-sf', ownerId: 'own-03', area: 'Gulshan', city: 'Dhaka', year: 2023, pricing: { hour: 230, day: 1500, month: 30000 }, color: 'Triton Blue' },
+  { id: 'bk-004', modelId: 'honda-hornet-2', ownerId: 'own-02', area: 'Dhanmondi', city: 'Dhaka', year: 2024, pricing: { hour: 250, day: 1600, month: 32000 }, color: 'Pearl Red' },
+  { id: 'bk-005', modelId: 'bajaj-pulsar-n160', ownerId: 'own-04', area: 'Uttara', city: 'Dhaka', year: 2023, pricing: { hour: 170, day: 1100, month: 22000 }, color: 'Racing Red' },
+  { id: 'bk-006', modelId: 'suzuki-v-strom-sx', ownerId: 'own-05', area: 'Agrabad', city: 'Chattogram', year: 2024, pricing: { hour: 450, day: 3200, month: 60000 }, color: 'Champion Yellow' },
+  { id: 'bk-007', modelId: 'yamaha-mt-15', ownerId: 'own-06', area: 'Bashundhara', city: 'Dhaka', year: 2024, pricing: { hour: 300, day: 1900, month: 38000 }, color: 'Cyan Storm' },
+  { id: 'bk-008', modelId: 'suzuki-gsx-r150', ownerId: 'own-02', area: 'Gulshan', city: 'Dhaka', year: 2023, pricing: { hour: 320, day: 2000, month: 40000 }, color: 'Metallic Grey' },
+  { id: 'bk-009', modelId: 'honda-x-blade', ownerId: 'own-08', area: 'Mohammadpur', city: 'Dhaka', year: 2022, pricing: { hour: 160, day: 1000, month: 20000 }, color: 'Matte Marvel Blue' },
+  { id: 'bk-010', modelId: 'bajaj-pulsar-n250', ownerId: 'own-02', area: 'Uttara', city: 'Dhaka', year: 2024, pricing: { hour: 300, day: 1900, month: 37000 }, color: 'Techno Grey' },
+  { id: 'bk-011', modelId: 'honda-nx200', ownerId: 'own-07', area: 'Zindabazar', city: 'Sylhet', year: 2024, pricing: { hour: 280, day: 1800, month: 36000 }, color: 'Athletic Blue' },
+  { id: 'bk-012', modelId: 'lifan-kpt-150', ownerId: 'own-04', area: 'GEC Circle', city: 'Chattogram', year: 2023, pricing: { hour: 200, day: 1300, month: 26000 }, color: 'White' },
+  { id: 'bk-013', modelId: 'suzuki-gixxer', ownerId: 'own-01', area: 'Mirpur', city: 'Dhaka', year: 2022, pricing: { hour: 190, day: 1250, month: 25000 }, color: 'Glass Sparkle Black' },
+  { id: 'bk-014', modelId: 'yamaha-r15-v3', ownerId: 'own-03', area: 'Dhanmondi', city: 'Dhaka', year: 2022, pricing: { hour: 280, day: 1800, month: 35000 }, color: 'Thunder Grey' },
+  { id: 'bk-015', modelId: 'gpx-demon-gr165r', ownerId: 'own-02', area: 'Banani', city: 'Dhaka', year: 2023, pricing: { hour: 260, day: 1700, month: 33000 }, color: 'Red Black' },
+  { id: 'bk-016', modelId: 'yamaha-fzs-v4', ownerId: 'own-02', area: 'Gulshan', city: 'Dhaka', year: 2025, pricing: { hour: 200, day: 1350, month: 27000 }, color: 'Dark Matte Blue' },
+  { id: 'bk-017', modelId: 'yamaha-fzs-v2', ownerId: 'own-08', area: 'Mohammadpur', city: 'Dhaka', year: 2021, pricing: { hour: 150, day: 950, month: 19000 }, color: 'Black' },
 ];
 
 const pricingFor = (day: number) => ({ hour: Math.round(day / 8 / 10) * 10, day, month: day * 22 });
@@ -47,7 +47,7 @@ function approved(seed: Seed, index: number): Listing {
     registrationNumber: `${plate(seed.city)} LA ${11 + index}-${1200 + index * 37}`,
     mileageKm: 4000 + index * 1350,
     condition: index % 4 === 0 ? 'good' : 'excellent',
-    pricing: pricingFor(seed.day),
+    pricing: seed.pricing,
     description: 'Well-maintained bike, serviced every 2,000 km. Helmets supplied by BairHo.',
     photoCount: 6 + (index % 3),
     papers: index % 3 === 0 ? NO_INSURANCE : ALL_PAPERS,

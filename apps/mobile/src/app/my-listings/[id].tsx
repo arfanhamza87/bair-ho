@@ -1,13 +1,15 @@
+import { COMMISSION_RATE } from '@bairho/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CircleAlert } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { CustomHeader } from '@/components/navigation';
-import { AppText, EmptyState, Screen, StatusBadge } from '@/components/ui';
+import { AppText, EmptyState, ErrorScreen, LoadingScreen, Screen, StatusBadge } from '@/components/ui';
 import { useCatalog, useRentalSettings } from '@/features/bikes/hooks';
 import { ListingSummary } from '@/features/listing/components/ReviewSteps';
 import { listingTitle } from '@/features/listing/content';
 import { useOwner } from '@/features/listing/OwnerProvider';
+import { combineQueries } from '@/lib/query-state';
 import { formatDateTime } from '@/utils/dates';
 
 export default function MyListingScreen() {
@@ -17,8 +19,11 @@ export default function MyListingScreen() {
   const settings = useRentalSettings();
   const listing = listings.find((item) => item.id === id);
 
+  const queries = combineQueries(catalog, settings);
+  if (queries.error) return <ErrorScreen onRetry={queries.retry} />;
+  if (!ready || queries.loading) return <LoadingScreen />;
+
   if (!listing) {
-    if (!ready) return <Screen>{null}</Screen>;
     return (
       <Screen>
         <EmptyState
@@ -47,7 +52,7 @@ export default function MyListingScreen() {
         categories={catalog.data?.categories ?? []}
         models={models}
         areas={catalog.data?.areas ?? []}
-        commissionRate={settings.data?.commissionRate ?? 0.3}
+        commissionRate={settings.data?.commissionRate ?? COMMISSION_RATE}
       />
     </Screen>
   );

@@ -150,9 +150,9 @@ export default function ProfileScreen() {
         />
         <MenuRow
           icon={ShieldCheck}
-          label="Document verification"
+          label="ID verification"
           description="NID, driving licence and selfie"
-          accessibilityLabel={`Document verification: ${badge.label}`}
+          accessibilityLabel={`ID verification: ${badge.label}`}
           trailing={<StatusBadge status={badge.status} label={badge.label} />}
           onPress={() => router.push('/verification')}
         />

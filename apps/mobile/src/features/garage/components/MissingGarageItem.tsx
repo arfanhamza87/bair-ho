@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { CircleAlert } from 'lucide-react-native';
 
-import { EmptyState, Screen } from '@/components/ui';
+import { EmptyState, LoadingScreen, Screen } from '@/components/ui';
 
 /** Loading placeholder, or "not found" for a garage bike or request. */
 export function MissingGarageItem({ ready, what }: { ready: boolean; what: 'Bike' | 'Request' }) {
-  if (!ready) return <Screen>{null}</Screen>;
+  if (!ready) return <LoadingScreen />;
   return (
     <Screen>
       <EmptyState

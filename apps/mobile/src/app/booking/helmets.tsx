@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { CircleAlert } from 'lucide-react-native';
 
-import { EmptyState, LoadingSkeleton, Screen } from '@/components/ui';
+import { EmptyState, ErrorScreen, LoadingSkeleton, Screen } from '@/components/ui';
 import { useBookingDraft } from '@/features/booking/BookingDraftProvider';
 import { useHelmets } from '@/features/helmets/api';
 import { HelmetSelectionView } from '@/features/helmets/components/HelmetSelectionView';
@@ -10,7 +10,9 @@ export default function BookingHelmetsScreen() {
   const { draft, update } = useBookingDraft();
   const helmets = useHelmets();
 
-  if (helmets.isPending) {
+  if (helmets.isError) return <ErrorScreen title="Couldn't load helmets" onRetry={() => helmets.refetch()} />;
+
+  if (helmets.isLoading) {
     return (
       <Screen>
         <LoadingSkeleton height={60} radius={12} />

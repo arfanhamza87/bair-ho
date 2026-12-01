@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CircleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 
-import { EmptyState, Screen } from '@/components/ui';
+import { EmptyState, ErrorScreen, LoadingScreen, Screen } from '@/components/ui';
 import { useBike } from '@/features/bikes/hooks';
 import { useMyBookings } from '@/features/my-bookings/BookingsProvider';
 import { WriteReviewView } from '@/features/my-bookings/components/ReviewViews';
@@ -17,7 +17,8 @@ export default function WriteReviewScreen() {
   const [submitted, setSubmitted] = useState(false);
 
   if (!booking || !bike.data || (!submitted && !canReview(booking, reviews, new Date()))) {
-    if (booking && bike.isPending) return <Screen>{null}</Screen>;
+    if (booking && bike.isError) return <ErrorScreen onRetry={() => bike.refetch()} />;
+    if (booking && bike.isLoading) return <LoadingScreen />;
     return (
       <Screen>
         <EmptyState

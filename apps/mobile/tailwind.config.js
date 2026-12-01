@@ -16,6 +16,9 @@ const fontFamily = Object.fromEntries(
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
+  // The app is always dark (no dark: variants). 'class' stops NativeWind's web runtime
+  // from crashing when it tries to follow the browser's colour scheme.
+  darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {
     extend: {

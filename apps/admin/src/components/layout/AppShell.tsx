@@ -11,7 +11,11 @@ import { isActive, NAV_GROUPS } from './nav';
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { state } = useAdmin();
+  const { state, lookups } = useAdmin();
+  // Profile pages live at /users/[id]; highlight Bike Owners or Renters to match the person.
+  const profileId = /^\/users\/([^/]+)$/.exec(pathname)?.[1];
+  const profileRole = profileId ? lookups.users.get(profileId)?.role : undefined;
+  const activeHref = profileRole === 'owner' ? '/owners' : profileRole === 'renter' ? '/renters' : null;
   const badges = {
     pendingListings: state.listings.filter((listing) => listing.status === 'pending').length,
     openDisputes: state.disputes.filter((dispute) => dispute.status !== 'resolved').length,
@@ -32,7 +36,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             {group.title ? <p className="px-3 pb-1.5 text-[11px] font-bold tracking-wider text-side-ink-muted uppercase">{group.title}</p> : null}
             <ul className="flex flex-col gap-0.5">
               {group.items.map((item) => {
-                const active = isActive(item.href, pathname);
+                const active = activeHref ? item.href === activeHref : isActive(item.href, pathname);
                 const count = item.badge ? badges[item.badge] : 0;
                 return (
                   <li key={item.href}>

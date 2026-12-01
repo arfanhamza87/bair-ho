@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { CircleAlert } from 'lucide-react-native';
 
-import { EmptyState, Screen } from '@/components/ui';
+import { EmptyState, ErrorScreen, LoadingScreen, Screen } from '@/components/ui';
 import { useBike } from '@/features/bikes/hooks';
 import { useBookingDraft } from '@/features/booking/BookingDraftProvider';
 import { BookingSuccessView } from '@/features/booking/components/BookingSuccessView';
@@ -9,6 +9,9 @@ import { BookingSuccessView } from '@/features/booking/components/BookingSuccess
 export default function BookingSuccessScreen() {
   const { confirmed } = useBookingDraft();
   const bikeQuery = useBike(confirmed?.draft.bikeId);
+
+  if (confirmed && bikeQuery.isError) return <ErrorScreen onRetry={() => bikeQuery.refetch()} />;
+  if (confirmed && bikeQuery.isLoading) return <LoadingScreen />;
 
   if (!confirmed || !bikeQuery.data) {
     return (

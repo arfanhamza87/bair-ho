@@ -1,19 +1,20 @@
 import {
+  COMMISSION_RATE,
   firstIncompleteStep,
   isListingStep,
   LISTING_STEPS,
   nextListingStep,
-  validateListingStep,
   type ListingContext,
   type ListingDraft,
   type ListingStep,
+  validateListingStep,
 } from '@bairho/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CirclePlus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal } from 'react-native';
 
-import { EmptyState, Screen } from '@/components/ui';
+import { EmptyState, ErrorScreen, LoadingScreen, Screen } from '@/components/ui';
 import { useBikes, useCatalog, useRentalSettings } from '@/features/bikes/hooks';
 import { CategoryStep, ModelStep, SpecsStep } from '@/features/listing/components/BasicsSteps';
 import { AvailabilityStep, LocationStep, PricingStep } from '@/features/listing/components/DetailsSteps';
@@ -26,6 +27,7 @@ import { photoAt, photoLabel, useListingPhotos } from '@/features/listing/useLis
 import { DocumentPreviewView } from '@/features/verification/components/VerificationViews';
 import { displayStatus } from '@/features/verification/model';
 import { useVerification } from '@/features/verification/VerificationProvider';
+import { combineQueries } from '@/lib/query-state';
 
 const DETAIL_STEPS = LISTING_STEPS.slice(0, LISTING_STEPS.indexOf('review'));
 
@@ -42,7 +44,9 @@ export default function ListingStepScreen() {
   const photos = useListingPhotos(draft, updateDraft);
   const [showErrors, setShowErrors] = useState(false);
 
-  if (!ready) return <Screen>{null}</Screen>;
+  const queries = combineQueries(catalog, bikes, settings);
+  if (queries.error) return <ErrorScreen onRetry={queries.retry} />;
+  if (!ready || queries.loading) return <LoadingScreen />;
   if (!step || !draft) {
     return (
       <Screen>
@@ -67,7 +71,7 @@ export default function ListingStepScreen() {
   const categories = catalog.data?.categories ?? [];
   const models = catalog.data?.models ?? [];
   const areas = catalog.data?.areas ?? [];
-  const commissionRate = settings.data?.commissionRate ?? 0.3;
+  const commissionRate = settings.data?.commissionRate ?? COMMISSION_RATE;
   const onChange = (patch: Partial<ListingDraft>) => updateDraft(patch);
   const stepProps = { draft, errors, onChange };
   const photoActions = {

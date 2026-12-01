@@ -26,3 +26,4 @@ npm run admin   # then open http://localhost:3000
 - `apps/admin` – Next.js admin dashboard (staff)
 - `packages/shared` – shared constants, formatting, schemas
 - `docs/ARCHITECTURE.md` – architecture and milestone plan
+- `docs/FRONTEND_REPORT.md` – screen list, navigation map, test report and open issues (M13)

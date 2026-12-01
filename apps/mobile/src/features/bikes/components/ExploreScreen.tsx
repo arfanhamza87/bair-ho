@@ -1,6 +1,6 @@
 import { ArrowUpDown, Check, CloudOff, MapPin, SearchX, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import { BikeCard } from '@/components/bike';
 import {
@@ -67,9 +67,8 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
     setAreaId(null);
   }
 
-  const renderCard = (bike: Bike) => (
+  const renderCard = ({ item: bike }: { item: Bike }) => (
     <BikeCard
-      key={bike.id}
       bike={bike}
       variant="list"
       priceUnit={period}
@@ -79,8 +78,12 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
     />
   );
 
-  return (
-    <Screen>
+  const ready = !isLoading && !catalog.isError && !bikesQuery.isError;
+
+  // Everything above the results scrolls with them as the list header. The list only
+  // draws the cards near the screen, so it stays fast with hundreds of listings.
+  const header = (
+    <>
       <AppText variant="heading">Explore</AppText>
 
       <SearchBar
@@ -156,63 +159,77 @@ export function ExploreScreen({ initial }: { initial: ExploreParams }) {
         </View>
       ) : null}
 
-      {catalog.isError || bikesQuery.isError ? (
-        <EmptyState
-          icon={CloudOff}
-          title="Couldn't load bikes"
-          message="Check your internet connection and try again."
-          actionLabel="Try again"
-          onAction={() => {
-            bikesQuery.refetch();
-            catalog.refetch();
-          }}
-        />
-      ) : isLoading ? (
-        <View className="mt-6">
-          {[0, 1, 2, 3].map((key) => (
-            <LoadingSkeleton key={key} height={110} radius={16} style={{ marginBottom: 12 }} />
-          ))}
-        </View>
-      ) : (
-        <>
-          {/* Result count + sort */}
-          <View className="mb-3 mt-5 flex-row items-center justify-between">
-            <AppText variant="bodySm" weight="semibold" tone="secondary" accessibilityLiveRegion="polite">
-              {results.length === 1 ? '1 bike' : `${results.length} bikes`}
+      {ready ? (
+        <View className="mb-3 mt-5 flex-row items-center justify-between">
+          <AppText variant="bodySm" weight="semibold" tone="secondary" accessibilityLiveRegion="polite">
+            {results.length === 1 ? '1 bike' : `${results.length} bikes`}
+          </AppText>
+          <Pressable
+            onPress={() => setSortOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`Sort: ${sortLabel}. Change sorting`}
+            hitSlop={10}
+            className="flex-row items-center">
+            <ArrowUpDown size={15} color={colors.accent.text} />
+            <AppText variant="bodySm" weight="semibold" tone="accent" className="ml-1.5">
+              {sortLabel}
             </AppText>
-            <Pressable
-              onPress={() => setSortOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={`Sort: ${sortLabel}. Change sorting`}
-              hitSlop={10}
-              className="flex-row items-center">
-              <ArrowUpDown size={15} color={colors.accent.text} />
-              <AppText variant="bodySm" weight="semibold" tone="accent" className="ml-1.5">
-                {sortLabel}
-              </AppText>
-            </Pressable>
-          </View>
+          </Pressable>
+        </View>
+      ) : null}
+    </>
+  );
 
-          {results.length === 0 ? (
-            <EmptyState
-              icon={SearchX}
-              title="No bikes match"
-              message="Try another model, widen the price range or remove a filter."
-              actionLabel={hasQuery || activeCount > 0 ? 'Clear filters' : undefined}
-              onAction={
-                hasQuery || activeCount > 0
-                  ? () => {
-                      clearAll();
-                      update({ query: '' });
-                    }
-                  : undefined
+  const emptyBody =
+    catalog.isError || bikesQuery.isError ? (
+      <EmptyState
+        icon={CloudOff}
+        title="Couldn't load bikes"
+        message="Check your internet connection and try again."
+        actionLabel="Try again"
+        onAction={() => {
+          bikesQuery.refetch();
+          catalog.refetch();
+        }}
+      />
+    ) : isLoading ? (
+      <View className="mt-6">
+        {[0, 1, 2, 3].map((key) => (
+          <LoadingSkeleton key={key} height={110} radius={16} style={{ marginBottom: 12 }} />
+        ))}
+      </View>
+    ) : (
+      <EmptyState
+        icon={SearchX}
+        title="No bikes match"
+        message="Try another model, widen the price range or remove a filter."
+        actionLabel={hasQuery || activeCount > 0 ? 'Clear filters' : undefined}
+        onAction={
+          hasQuery || activeCount > 0
+            ? () => {
+                clearAll();
+                update({ query: '' });
               }
-            />
-          ) : (
-            results.map(renderCard)
-          )}
-        </>
-      )}
+            : undefined
+        }
+      />
+    );
+
+  return (
+    <Screen scroll={false} noPadding>
+      <FlatList
+        testID="explore-results"
+        data={ready ? results : []}
+        keyExtractor={(bike) => bike.id}
+        renderItem={renderCard}
+        ListHeaderComponent={header}
+        ListEmptyComponent={emptyBody}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32, flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={8}
+        windowSize={7}
+      />
 
       <BottomSheet visible={sortOpen} onClose={() => setSortOpen(false)} title="Sort by">
         {SORT_OPTIONS.map((option) => {

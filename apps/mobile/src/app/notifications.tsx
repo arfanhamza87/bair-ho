@@ -13,7 +13,7 @@ import {
 import { Pressable, View } from 'react-native';
 
 import { CustomHeader } from '@/components/navigation';
-import { AppText, EmptyState, Screen } from '@/components/ui';
+import { AppText, EmptyState, ErrorScreen, LoadingScreen, Screen } from '@/components/ui';
 import { useBikes } from '@/features/bikes/hooks';
 import { useMyBookings } from '@/features/my-bookings/BookingsProvider';
 import { deriveNotifications, type AppNotification, type NotificationKind } from '@/features/notifications/derive';
@@ -44,9 +44,12 @@ function open(item: AppNotification) {
 }
 
 export default function NotificationsScreen() {
-  const { bookings, reviews } = useMyBookings();
+  const { bookings, reviews, ready } = useMyBookings();
   const verification = useVerification();
   const bikes = useBikes();
+  const header = <CustomHeader title="Notifications" showBack />;
+  if (bikes.isError) return <ErrorScreen header={header} onRetry={() => bikes.refetch()} />;
+  if (bikes.isLoading || !ready) return <LoadingScreen header={header} />;
   const nameOf = (bikeId: string) => {
     const bike = bikes.data?.find((item) => item.id === bikeId);
     return bike ? bikeName(bike) : 'your bike';

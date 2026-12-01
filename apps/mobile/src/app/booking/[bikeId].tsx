@@ -3,13 +3,14 @@ import { CalendarCheck, CircleAlert } from 'lucide-react-native';
 import { useEffect } from 'react';
 
 import { CustomHeader } from '@/components/navigation/CustomHeader';
-import { EmptyState, LoadingSkeleton, Screen } from '@/components/ui';
+import { EmptyState, ErrorScreen, LoadingSkeleton, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import { useBike, useRentalSettings } from '@/features/bikes/hooks';
 import { useBookingDraft } from '@/features/booking/BookingDraftProvider';
 import { BookingFormView } from '@/features/booking/components/BookingFormView';
 import { useHelmets } from '@/features/helmets/api';
+import { combineQueries } from '@/lib/query-state';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -38,7 +39,12 @@ export default function BookingFormScreen() {
     );
   }
 
-  if (bikeQuery.isPending || settings.isPending || helmets.isPending || !draft || draft.bikeId !== bikeId) {
+  const queries = combineQueries(bikeQuery, settings, helmets);
+  if (queries.error) {
+    return <ErrorScreen header={<CustomHeader title="Book this bike" showBack onBack={goBack} />} onRetry={queries.retry} />;
+  }
+
+  if (queries.loading || !draft || draft.bikeId !== bikeId) {
     return (
       <Screen>
         <LoadingSkeleton height={90} radius={16} />

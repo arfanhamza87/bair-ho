@@ -1,6 +1,6 @@
 import type { Database } from '@bairho/shared';
 import { createClient } from '@supabase/supabase-js';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { env } from '@/config/env';
 
@@ -15,7 +15,9 @@ export const supabase = createClient<Database>(
   env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   {
     auth: {
-      storage: new LargeSecureStore(),
+      // Phones: encrypted storage (Keychain / Android Keystore). The web preview has no
+      // secure store, so Supabase uses the browser's own storage there (its default).
+      storage: Platform.OS === 'web' ? undefined : new LargeSecureStore(),
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

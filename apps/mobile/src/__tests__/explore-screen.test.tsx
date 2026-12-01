@@ -37,7 +37,11 @@ describe('Explore screen', () => {
     await renderExplore();
     expect(count()).toBe('17 bikes');
     expect(screen.queryByText('Recommended for you')).toBeNull();
-    expect(screen.getAllByRole('button', { name: /rated/ })).toHaveLength(17);
+    // The list holds all 17 bikes but only draws the first batch until you scroll (virtualised).
+    expect(screen.getByTestId('explore-results').props.data).toHaveLength(17);
+    const drawn = screen.getAllByRole('button', { name: /rated/ }).length;
+    expect(drawn).toBeGreaterThanOrEqual(8);
+    expect(drawn).toBeLessThanOrEqual(17);
   });
 
   it('searches by model', async () => {

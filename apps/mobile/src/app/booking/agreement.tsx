@@ -2,7 +2,7 @@ import { generateBookingReference } from '@bairho/shared';
 import { router } from 'expo-router';
 import { CircleAlert } from 'lucide-react-native';
 
-import { EmptyState, Screen } from '@/components/ui';
+import { EmptyState, ErrorScreen, LoadingScreen, Screen } from '@/components/ui';
 import { useBike, useRentalSettings } from '@/features/bikes/hooks';
 import { useBookingDraft } from '@/features/booking/BookingDraftProvider';
 import { SafetyAgreementView } from '@/features/booking/components/SafetyAgreementView';
@@ -10,6 +10,7 @@ import { quoteForDraft, validateDraft } from '@/features/booking/quote';
 import { useHelmets } from '@/features/helmets/api';
 import { useMyBookings } from '@/features/my-bookings/BookingsProvider';
 import { toStoredBooking } from '@/features/my-bookings/model';
+import { combineQueries } from '@/lib/query-state';
 
 export default function SafetyAgreementScreen() {
   const { draft, confirm } = useBookingDraft();
@@ -17,6 +18,10 @@ export default function SafetyAgreementScreen() {
   const settings = useRentalSettings();
   const helmets = useHelmets();
   const myBookings = useMyBookings();
+
+  const queries = combineQueries(bikeQuery, settings, helmets);
+  if (queries.error) return <ErrorScreen onRetry={queries.retry} />;
+  if (queries.loading) return <LoadingScreen />;
 
   const bike = bikeQuery.data;
   const quote =

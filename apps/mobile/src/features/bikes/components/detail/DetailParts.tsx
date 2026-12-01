@@ -52,13 +52,14 @@ function PriceRow({ icon: Icon, label, hint, value }: { icon: typeof Wallet; lab
       <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
         <Icon size={18} color={colors.content.secondary} />
       </View>
-      <View className="ml-3 flex-1">
+      {/* min-w-0 lets the text wrap; the price keeps its width and a gap (it overlapped "from ৳40/day"). */}
+      <View className="ml-3 min-w-0 flex-1">
         <AppText variant="bodySm" weight="semibold">
           {label}
         </AppText>
         <AppText variant="caption">{hint}</AppText>
       </View>
-      <AppText variant="cardTitle" weight="extrabold">
+      <AppText variant="cardTitle" weight="extrabold" className="ml-3 shrink-0">
         {value}
       </AppText>
     </View>

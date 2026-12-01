@@ -16,6 +16,7 @@ export * from './MenuList';
 export * from './OtpInput';
 export * from './PhotoUploadTile';
 export * from './PriceTag';
+export * from './QueryState';
 export * from './Rating';
 export * from './Screen';
 export * from './SearchBar';

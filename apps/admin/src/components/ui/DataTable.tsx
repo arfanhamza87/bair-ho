@@ -10,7 +10,7 @@ export interface Column<T> {
   header: string;
   cell: (row: T) => ReactNode;
   align?: 'left' | 'right';
-  /** Hide this column on small screens to keep the table readable on phones. */
+  /** Hide this column on phones and tablets (below 1024px) to keep the table readable. */
   hideOnMobile?: boolean;
 }
 
@@ -30,7 +30,7 @@ export function DataTable<T>({ columns, rows, rowKey, rowHref, emptyTitle = 'Not
   if (!rows.length) return <EmptyState title={emptyTitle} description={emptyDescription} />;
 
   const cellClass = (column: Column<T>) =>
-    `${column.align === 'right' ? 'text-right' : 'text-left'} ${column.hideOnMobile ? 'hidden md:table-cell' : ''}`;
+    `${column.align === 'right' ? 'text-right' : 'text-left'} ${column.hideOnMobile ? 'hidden lg:table-cell' : ''}`;
 
   return (
     <div className="overflow-x-auto">

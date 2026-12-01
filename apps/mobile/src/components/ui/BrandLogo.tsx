@@ -17,9 +17,10 @@ export function BrandLogo({ size = 'md', showTagline = false, className }: Brand
   const variant = sizeVariant[size];
   return (
     <View className={className} accessible accessibilityRole="header" accessibilityLabel={BRAND.name}>
-      <AppText variant={variant} weight="extrabold" className="tracking-tight">
+      {/* The wrapper is the heading; the inner text must not be another one (nested <h1> on web). */}
+      <AppText variant={variant} weight="extrabold" className="tracking-tight" accessibilityRole="none">
         BAIR
-        <AppText variant={variant} weight="extrabold" tone="accent">
+        <AppText variant={variant} weight="extrabold" tone="accent" accessibilityRole="none">
           HO
         </AppText>
       </AppText>

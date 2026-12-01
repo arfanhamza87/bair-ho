@@ -136,8 +136,36 @@ function OverviewSection({ bikes, requests, now, commissionRate, onOpenRequest, 
 }
 
 function BikesSection({ bikes, onOpenBike, onAddBike, onContinueDraft, draftTitle }: GarageDashboardProps) {
+  // Adding a bike comes first so owners never have to scroll past their list to find it.
+  // Only one new listing at a time: an unfinished draft replaces the add button.
   return (
     <View>
+      {onContinueDraft ? (
+        <View className="mb-5 rounded-lg border border-dashed border-line-strong p-4">
+          <View className="flex-row items-center">
+            <PencilLine size={18} color={colors.accent.DEFAULT} />
+            <View className="ml-3 flex-1">
+              <AppText variant="bodySm" weight="bold">
+                Draft listing
+              </AppText>
+              <AppText variant="caption" numberOfLines={1}>
+                {draftTitle}
+              </AppText>
+            </View>
+            <Button size="sm" label="Continue" onPress={onContinueDraft} />
+          </View>
+          <AppText variant="caption" tone="muted" className="mt-2">
+            Finish this draft to add another bike.
+          </AppText>
+        </View>
+      ) : (
+        <PrimaryButton
+          label={bikes.length === 0 ? 'List your first bike' : 'Add bike'}
+          leftIcon={CirclePlus}
+          onPress={onAddBike}
+          className="mb-5"
+        />
+      )}
       {bikes.length === 0 ? (
         <EmptyState icon={Motorbike} title="No bikes yet" message="List your first motorcycle to start earning." />
       ) : (
@@ -146,22 +174,6 @@ function BikesSection({ bikes, onOpenBike, onAddBike, onContinueDraft, draftTitl
             <GarageBikeCard key={bike.id} bike={bike} onPress={() => onOpenBike(bike)} />
           ))}
         </View>
-      )}
-      {onContinueDraft ? (
-        <View className="mt-5 flex-row items-center rounded-lg border border-dashed border-line-strong p-4">
-          <PencilLine size={18} color={colors.accent.DEFAULT} />
-          <View className="ml-3 flex-1">
-            <AppText variant="bodySm" weight="bold">
-              Draft listing
-            </AppText>
-            <AppText variant="caption" numberOfLines={1}>
-              {draftTitle}
-            </AppText>
-          </View>
-          <Button size="sm" label="Continue" onPress={onContinueDraft} />
-        </View>
-      ) : (
-        <PrimaryButton label="List another bike" leftIcon={CirclePlus} onPress={onAddBike} className="mt-5" />
       )}
     </View>
   );

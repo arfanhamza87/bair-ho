@@ -1,9 +1,9 @@
-import { firstIncompleteStep, LISTING_STEPS } from '@bairho/shared';
+import { COMMISSION_RATE, firstIncompleteStep, LISTING_STEPS } from '@bairho/shared';
 import { router } from 'expo-router';
 import { CirclePlus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 
-import { AppText, ConfirmationModal, Screen } from '@/components/ui';
+import { AppText, ConfirmationModal, ErrorScreen, LoadingScreen, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import { useCatalog, useRentalSettings } from '@/features/bikes/hooks';
@@ -16,6 +16,7 @@ import { useOwner } from '@/features/listing/OwnerProvider';
 import { useMyProfile } from '@/features/profile/hooks';
 import { displayStatus } from '@/features/verification/model';
 import { useVerification } from '@/features/verification/VerificationProvider';
+import { combineQueries } from '@/lib/query-state';
 
 /** "••••5678" from the account phone, for the payout line. */
 function maskedPhone(phone: string): string {
@@ -43,8 +44,12 @@ export default function ListBikeScreen() {
     );
   }
 
+  const queries = combineQueries(catalog, settings);
+  if (queries.error) return <ErrorScreen onRetry={queries.retry} />;
+  if (queries.loading) return <LoadingScreen />;
+
   const models = catalog.data?.models ?? [];
-  const commissionRate = settings.data?.commissionRate ?? 0.3;
+  const commissionRate = settings.data?.commissionRate ?? COMMISSION_RATE;
 
   function start() {
     // Owner details first (once), then the listing form.
